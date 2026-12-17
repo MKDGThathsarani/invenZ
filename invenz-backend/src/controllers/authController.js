@@ -9,10 +9,14 @@ const generateToken = (userId) => {
   });
 };
 
-// Register
+// Register (Always creates 'staff' - Admin creates managers/admins separately)
 const register = async (req, res) => {
   try {
-    const { name, email, password, role = 'staff' } = req.body;
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password are required' });
+    }
 
     const existingUser = await User.findByEmail(email);
     if (existingUser) {
@@ -20,7 +24,8 @@ const register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword, role });
+    // 🔒 SECURITY FIX: Hardcoded role to 'staff'
+    const user = await User.create({ name, email, password: hashedPassword, role: 'staff' });
     const token = generateToken(user.id);
 
     res.status(201).json({
@@ -45,10 +50,17 @@ const login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    if (!user.is_active) {
+      return res.status(403).json({ message: 'Account is deactivated' });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
+
+    // Update last_login
+    await User.updateLastLogin(user.id);
 
     const token = generateToken(user.id);
 
