@@ -1,0 +1,29 @@
+# Dependencies - meka thamai lokuma de
+**/node_modules/
+
+# Build output
+dist/
+build/
+**/dist/
+
+# Env files - password tika yanna epa!
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Test files
+test-login.js
+
+# Firebase - dan api ain karanawa ne
+.firebase/

@@ -1,0 +1,384 @@
+/* src/pages/Reports.css */
+.reports-page {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.back-btn {
+  padding: 8px 16px;
+  background: none;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+}
+
+.back-btn:hover {
+  background: #f5f5f5;
+  border-color: #1B5E20;
+  color: #1B5E20;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  font-size: 28px;
+  color: #1B5E20;
+  margin: 0 0 4px 0;
+}
+
+.page-header p {
+  color: #666;
+  margin: 0;
+}
+
+/* Report Controls */
+.report-controls {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 24px;
+}
+
+.report-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.report-type-btn {
+  padding: 10px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-type-btn:hover {
+  border-color: #4CAF50;
+  background: #f5f9f5;
+}
+
+.report-type-btn.active {
+  border-color: #1B5E20;
+  background: #e8f5e9;
+  color: #1B5E20;
+}
+
+.report-type-btn .report-icon {
+  font-size: 18px;
+}
+
+.date-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.date-range .form-group {
+  flex: 1;
+  min-width: 150px;
+}
+
+.date-range .form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.date-range .form-group input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.date-range .form-group input:focus {
+  outline: none;
+  border-color: #4CAF50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.btn-generate {
+  padding: 10px 30px;
+  background: linear-gradient(135deg, #1B5E20, #2E7D32);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.btn-generate:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(27, 94, 32, 0.3);
+}
+
+.btn-generate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Report Card */
+.report-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.report-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.report-title-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-icon-large {
+  font-size: 32px;
+}
+
+.report-title-section h2 {
+  margin: 0;
+  color: #1B5E20;
+  font-size: 20px;
+}
+
+.report-title-section p {
+  margin: 2px 0 0;
+  color: #999;
+  font-size: 13px;
+}
+
+.report-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-excel,
+.btn-pdf {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  font-size: 13px;
+}
+
+.btn-excel {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.btn-excel:hover {
+  background: #c8e6c9;
+  transform: translateY(-1px);
+}
+
+.btn-pdf {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.btn-pdf:hover {
+  background: #ffcdd2;
+  transform: translateY(-1px);
+}
+
+.report-meta {
+  display: flex;
+  gap: 24px;
+  padding: 12px 24px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  color: #666;
+}
+
+.report-meta strong {
+  color: #333;
+}
+
+/* Report Table */
+.report-table-wrapper {
+  overflow-x: auto;
+  padding: 0;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.report-table thead {
+  background: #f5f7fa;
+}
+
+.report-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #e0e0e0;
+  white-space: nowrap;
+}
+
+.report-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #555;
+}
+
+.report-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-badge.in-stock {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-badge.low-stock {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.status-badge.critical {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.status-badge.out-of-stock {
+  background: #f5f5f5;
+  color: #757575;
+}
+
+/* Rating Stars */
+.rating-cell {
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+/* Report Footer */
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-top: 1px solid #f0f0f0;
+  font-size: 12px;
+  color: #999;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .reports-page {
+    padding: 16px;
+  }
+
+  .report-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .report-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .date-range {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .date-range .form-group {
+    min-width: auto;
+  }
+
+  .btn-generate {
+    width: 100%;
+  }
+
+  .report-types {
+    flex-direction: column;
+  }
+
+  .report-type-btn {
+    justify-content: center;
+  }
+
+  .report-meta {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .report-table {
+    font-size: 12px;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 6px 8px;
+  }
+
+  .report-title-section h2 {
+    font-size: 16px;
+  }
+
+  .report-icon-large {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,44 @@
+# NODE.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ENVIRONMENT
+.env
+.env.local
+.env.*.local
+
+# BUILD
+dist/
+build/
+*.min.js
+*.min.css
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LOGS
+logs/
+*.log
+
+# TEMP
+tmp/
+temp/
+*.tmp
+
+# BACKEND
+invenz-backend/node_modules/
+invenz-backend/.env
+invenz-backend/package-lock.json
