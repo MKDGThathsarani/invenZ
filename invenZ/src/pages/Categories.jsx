@@ -1,19 +1,21 @@
-// src/pages/Categories.jsx - COMPLETE WITH REDESIGNED STATS CARDS
-import React, { useState, useEffect } from 'react';
+// src/pages/Categories.jsx
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../context/NotificationContext';
-import { 
-  getCategories, 
-  addCategory, 
-  updateCategory, 
-  deleteCategory 
+import { useProduct } from '../context/ProductContext';
+import {
+  getCategories,
+  addCategory,
+  updateCategory,
+  deleteCategory
 } from '../services/categoryService';
 import './Categories.css';
 
 const Categories = () => {
   const navigate = useNavigate();
   const { success, error: showError } = useNotification();
-  
+  const { products = [] } = useProduct(); // ✅ products ගන්න
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -27,49 +29,35 @@ const Categories = () => {
     color: '#1B5E20'
   });
 
-  // Icons and Colors
   const icons = ['📦', '💻', '🍔', '👕', '📚', '🏠', '⚡', '🎮', '📱', '🎨', '🏢', '🛒', '📊', '⚙️', '🎯', '🔧', '🖥️', '📷', '🎵', '✈️', '🥗', '☕', '🍕', '🧸', '🎸'];
   const colors = ['#1B5E20', '#FF9800', '#4CAF50', '#2196F3', '#9C27B0', '#F44336', '#E91E63', '#00BCD4', '#795548', '#607D8B', '#8BC34A', '#FF5722', '#3F51B5', '#009688'];
 
-  // Load categories from Firebase
-  useEffect(() => {
-    loadCategories();
-  }, []);
-
+  // Load categories
   const loadCategories = async () => {
     try {
       setLoading(true);
       const categoriesData = await getCategories();
-      
-      // If no categories from Firebase, use mock data
-      if (!categoriesData || categoriesData.length === 0) {
-        const mockCategories = [
-          { id: 1, name: 'Electronics', description: 'Electronic items and gadgets', icon: '💻', color: '#1B5E20', count: 15, createdAt: '2026-07-20' },
-          { id: 2, name: 'Food & Beverage', description: 'Food products and drinks', icon: '🍔', color: '#FF9800', count: 23, createdAt: '2026-07-21' },
-          { id: 3, name: 'Clothing', description: 'Apparel and fashion', icon: '👕', color: '#4CAF50', count: 8, createdAt: '2026-07-22' },
-          { id: 4, name: 'Books', description: 'Books and publications', icon: '📚', color: '#2196F3', count: 12, createdAt: '2026-07-23' },
-          { id: 5, name: 'Home & Garden', description: 'Home and garden items', icon: '🏠', color: '#9C27B0', count: 6, createdAt: '2026-07-24' }
-        ];
-        setCategories(mockCategories);
-      } else {
-        setCategories(categoriesData);
-      }
+      setCategories(categoriesData || []);
     } catch (error) {
       console.error('Error loading categories:', error);
-      // Use mock data on error
-      const mockCategories = [
-        { id: 1, name: 'Electronics', description: 'Electronic items and gadgets', icon: '💻', color: '#1B5E20', count: 15, createdAt: '2026-07-20' },
-        { id: 2, name: 'Food & Beverage', description: 'Food products and drinks', icon: '🍔', color: '#FF9800', count: 23, createdAt: '2026-07-21' },
-        { id: 3, name: 'Clothing', description: 'Apparel and fashion', icon: '👕', color: '#4CAF50', count: 8, createdAt: '2026-07-22' },
-        { id: 4, name: 'Books', description: 'Books and publications', icon: '📚', color: '#2196F3', count: 12, createdAt: '2026-07-23' },
-        { id: 5, name: 'Home & Garden', description: 'Home and garden items', icon: '🏠', color: '#9C27B0', count: 6, createdAt: '2026-07-24' }
-      ];
-      setCategories(mockCategories);
-      showError('Using sample categories');
+      setCategories([]);
+      showError('Failed to load categories');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  // ✅ Calculate product count per category from products array
+  const categoriesWithCount = useMemo(() => {
+    return categories.map(cat => ({
+      ...cat,
+      count: products.filter(p => p.category === cat.name).length
+    }));
+  }, [categories, products]);
 
   // Helper: Get count color
   const getCountColor = (count) => {
@@ -80,16 +68,16 @@ const Categories = () => {
   };
 
   // Filter categories
-  const filteredCategories = categories.filter(cat =>
+  const filteredCategories = categoriesWithCount.filter(cat =>
     cat.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     cat.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Stats
-  const totalCategories = categories.length;
-  const totalProducts = categories.reduce((sum, cat) => sum + (cat.count || 0), 0);
-  const activeCategories = categories.filter(cat => (cat.count || 0) > 0).length;
-  const emptyCategories = categories.filter(cat => (cat.count || 0) === 0).length;
+  const totalCategories = categoriesWithCount.length;
+  const totalProducts = products.length;
+  const activeCategories = categoriesWithCount.filter(cat => cat.count > 0).length;
+  const emptyCategories = categoriesWithCount.filter(cat => cat.count === 0).length;
 
   // Add Category
   const handleAdd = () => {
@@ -113,7 +101,7 @@ const Categories = () => {
   // Delete Category
   const handleDelete = async (category) => {
     if (!window.confirm(`Are you sure you want to delete "${category.name}"?`)) return;
-    
+
     try {
       await deleteCategory(category.id);
       await loadCategories();
@@ -133,12 +121,10 @@ const Categories = () => {
 
     try {
       setSubmitting(true);
-      
+
       const categoryData = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        icon: formData.icon,
-        color: formData.color
       };
 
       if (editingCategory) {
@@ -153,7 +139,7 @@ const Categories = () => {
       setEditingCategory(null);
       setFormData({ name: '', description: '', icon: '📦', color: '#1B5E20' });
       await loadCategories();
-      
+
     } catch (err) {
       showError(err.message || 'Failed to save category');
     } finally {
@@ -172,10 +158,8 @@ const Categories = () => {
 
   return (
     <div className="categories-page">
-      {/* Back Button */}
       <button className="back-btn" onClick={() => navigate('/')}>← Back to Dashboard</button>
 
-      {/* Page Header */}
       <div className="page-header">
         <div>
           <h1>🏷️ Categories</h1>
@@ -186,7 +170,7 @@ const Categories = () => {
         </button>
       </div>
 
-      {/* Stats Bar - Modern Cards Design */}
+      {/* Stats Bar */}
       <div className="stats-bar-modern">
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#e8f5e9' }}>
@@ -197,7 +181,7 @@ const Categories = () => {
             <span className="stat-label">Total Categories</span>
           </div>
         </div>
-        
+
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#e3f2fd' }}>
             <span className="stat-icon">📦</span>
@@ -207,7 +191,7 @@ const Categories = () => {
             <span className="stat-label">Total Products</span>
           </div>
         </div>
-        
+
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#e8f5e9' }}>
             <span className="stat-icon">✅</span>
@@ -217,7 +201,7 @@ const Categories = () => {
             <span className="stat-label">Active Categories</span>
           </div>
         </div>
-        
+
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#fff3e0' }}>
             <span className="stat-icon">📭</span>
@@ -249,8 +233,8 @@ const Categories = () => {
           <div className="form-card">
             <div className="form-header">
               <h3>{editingCategory ? '✏️ Edit Category' : '➕ Add New Category'}</h3>
-              <button 
-                className="close-btn" 
+              <button
+                className="close-btn"
                 onClick={() => setShowForm(false)}
                 disabled={submitting}
               >
@@ -269,9 +253,8 @@ const Categories = () => {
                   disabled={submitting}
                   maxLength={50}
                 />
-                <small className="char-count">{formData.name.length}/50</small>
               </div>
-              
+
               <div className="form-group">
                 <label>Description</label>
                 <textarea
@@ -282,65 +265,23 @@ const Categories = () => {
                   disabled={submitting}
                   maxLength={200}
                 />
-                <small className="char-count">{formData.description.length}/200</small>
               </div>
-              
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Icon</label>
-                  <div className="icon-picker">
-                    {icons.map((icon) => (
-                      <button
-                        key={icon}
-                        type="button"
-                        className={`icon-option ${formData.icon === icon ? 'active' : ''}`}
-                        onClick={() => setFormData({ ...formData, icon })}
-                        disabled={submitting}
-                      >
-                        {icon}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label>Color</label>
-                  <div className="color-picker">
-                    {colors.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        className={`color-option ${formData.color === color ? 'active' : ''}`}
-                        style={{ background: color }}
-                        onClick={() => setFormData({ ...formData, color })}
-                        disabled={submitting}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-              
+
               <div className="form-actions">
-                <button 
-                  type="button" 
-                  className="btn-cancel" 
+                <button
+                  type="button"
+                  className="btn-cancel"
                   onClick={() => setShowForm(false)}
                   disabled={submitting}
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="btn-submit"
                   disabled={submitting}
                 >
-                  {submitting ? (
-                    <>
-                      <span className="spinner-small"></span>
-                      {editingCategory ? 'Updating...' : 'Adding...'}
-                    </>
-                  ) : (
-                    editingCategory ? 'Update Category' : 'Add Category'
-                  )}
+                  {submitting ? 'Saving...' : (editingCategory ? 'Update Category' : 'Add Category')}
                 </button>
               </div>
             </form>
@@ -369,11 +310,11 @@ const Categories = () => {
                 <h4>{category.name}</h4>
                 <p>{category.description || 'No description'}</p>
                 <div className="category-meta">
-                  <span 
-                    className="category-count" 
-                    style={{ background: getCountColor(category.count || 0), color: category.count === 0 ? '#666' : '#fff' }}
+                  <span
+                    className="category-count"
+                    style={{ background: getCountColor(category.count), color: category.count === 0 ? '#666' : '#fff' }}
                   >
-                    {category.count || 0} products
+                    {category.count} products
                   </span>
                   <span className="category-date">
                     {category.createdAt ? new Date(category.createdAt).toLocaleDateString() : ''}
