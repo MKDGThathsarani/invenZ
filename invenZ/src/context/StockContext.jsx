@@ -2,11 +2,10 @@
 import React, { createContext, useState, useContext, useCallback, useEffect } from 'react';
 import { stockService } from '../services';
 import { useNotification } from './NotificationContext';
+import { useAuth } from './AuthContext';
 
-// Create Stock Context
 const StockContext = createContext(null);
 
-// Stock Provider
 export const StockProvider = ({ children }) => {
   const [stockOverview, setStockOverview] = useState(null);
   const [movements, setMovements] = useState([]);
@@ -16,16 +15,18 @@ export const StockProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   const { success, error: showError } = useNotification();
+  const { isAuthenticated } = useAuth(); // ✅ Login වෙලාද බලන්න
 
   // Load stock overview
   const loadStockOverview = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await stockService.getStockOverview();
-      setStockOverview(response.data);
-      setLoading(false); // ✅ FIXED: Success වුනාම loading false වෙන්න ඕන!
-      return response.data;
+      // ✅ stockService දැනටමත් data එක return කරනවා (response.data නෙවෙයි)
+      const data = await stockService.getStockOverview();
+      setStockOverview(data);
+      setLoading(false);
+      return data;
     } catch (err) {
       setError(err.message || 'Failed to load stock overview');
       showError('Failed to load stock overview');
@@ -39,10 +40,11 @@ export const StockProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      const response = await stockService.getStockMovements(params);
-      setMovements(response.data || []);
+      const data = await stockService.getStockMovements(params);
+      // ✅ movements data එන්නේ data.movements කියලා
+      setMovements(data.movements || data || []);
       setLoading(false);
-      return response.data;
+      return data.movements || data || [];
     } catch (err) {
       setError(err.message || 'Failed to load movements');
       showError('Failed to load movements');
@@ -54,9 +56,10 @@ export const StockProvider = ({ children }) => {
   // Load low stock items
   const loadLowStock = useCallback(async () => {
     try {
-      const response = await stockService.getLowStock();
-      setLowStockItems(response.data || []);
-      return response.data;
+      const data = await stockService.getLowStock();
+      // ✅ products array එක data.products කියලා
+      setLowStockItems(data.products || data || []);
+      return data.products || data || [];
     } catch (err) {
       console.error('Failed to load low stock:', err);
       return [];
@@ -66,9 +69,9 @@ export const StockProvider = ({ children }) => {
   // Load out of stock items
   const loadOutOfStock = useCallback(async () => {
     try {
-      const response = await stockService.getOutOfStock();
-      setOutOfStockItems(response.data || []);
-      return response.data;
+      const data = await stockService.getOutOfStock();
+      setOutOfStockItems(data.products || data || []);
+      return data.products || data || [];
     } catch (err) {
       console.error('Failed to load out of stock:', err);
       return [];
@@ -86,7 +89,7 @@ export const StockProvider = ({ children }) => {
       await loadLowStock();
       await loadOutOfStock();
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to add stock');
       showError('Failed to add stock');
@@ -106,7 +109,7 @@ export const StockProvider = ({ children }) => {
       await loadLowStock();
       await loadOutOfStock();
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to remove stock');
       showError('Failed to remove stock');
@@ -126,7 +129,7 @@ export const StockProvider = ({ children }) => {
       await loadLowStock();
       await loadOutOfStock();
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to adjust stock');
       showError('Failed to adjust stock');
@@ -135,13 +138,15 @@ export const StockProvider = ({ children }) => {
     }
   }, [success, showError, loadStockOverview, loadLowStock, loadOutOfStock]);
 
-  // Initialize data
+  // ✅ Initialize data - ONLY when authenticated
   useEffect(() => {
-    loadStockOverview();
-    loadMovements();
-    loadLowStock();
-    loadOutOfStock();
-  }, []);
+    if (isAuthenticated) {
+      loadStockOverview();
+      loadMovements();
+      loadLowStock();
+      loadOutOfStock();
+    }
+  }, [isAuthenticated, loadStockOverview, loadMovements, loadLowStock, loadOutOfStock]);
 
   const value = {
     stockOverview,
@@ -166,7 +171,6 @@ export const StockProvider = ({ children }) => {
   );
 };
 
-// Custom hook to use stock context
 export const useStock = () => {
   const context = useContext(StockContext);
   if (!context) {

@@ -3,5 +3,6 @@ export { productService } from './productService';
 export { supplierService } from './supplierService';
 export { stockService } from './stockService';
 export { orderService } from './orderService';
-export { authService } from './authService';
-export { reportService } from './reportService';
+export { categoryService } from './categoryService';
+// export { authService } from './AuthService';  // Firebase-based, remove if not used
+// export { reportService } from './reportService';  // Firebase-based, remove if not used

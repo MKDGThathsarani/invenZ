@@ -2,11 +2,10 @@
 import React, { createContext, useState, useContext, useCallback, useEffect } from 'react';
 import { supplierService } from '../services';
 import { useNotification } from './NotificationContext';
+import { useAuth } from './AuthContext';
 
-// Create Supplier Context
 const SupplierContext = createContext(null);
 
-// Supplier Provider
 export const SupplierProvider = ({ children }) => {
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -15,6 +14,7 @@ export const SupplierProvider = ({ children }) => {
   const [topRated, setTopRated] = useState([]);
 
   const { success, error: showError } = useNotification();
+  const { isAuthenticated } = useAuth(); // ✅ Login වෙලාද බලන්න
 
   // Load all suppliers
   const loadSuppliers = useCallback(async (params = {}) => {
@@ -24,7 +24,7 @@ export const SupplierProvider = ({ children }) => {
       const suppliers = await supplierService.getSuppliers(params);
       setSuppliers(suppliers || []);
       setTotalCount(suppliers?.length || 0);
-      setLoading(false); // ✅ FIXED: Success වුනාම loading false වෙන්න ඕන!
+      setLoading(false);
       return suppliers;
     } catch (err) {
       setError(err.message || 'Failed to load suppliers');
@@ -74,7 +74,7 @@ export const SupplierProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const supplier = await supplierService.updateSupplier(id, data);
-      setSuppliers(prev => 
+      setSuppliers(prev =>
         prev.map(s => s.id === id ? { ...s, ...supplier } : s)
       );
       success('Supplier updated successfully!');
@@ -133,11 +133,13 @@ export const SupplierProvider = ({ children }) => {
     }
   }, []);
 
-  // Initialize data
+  // ✅ Initialize data - ONLY when authenticated
   useEffect(() => {
-    loadSuppliers();
-    loadTopRated();
-  }, []);
+    if (isAuthenticated) {
+      loadSuppliers();
+      loadTopRated();
+    }
+  }, [isAuthenticated, loadSuppliers, loadTopRated]);
 
   const value = {
     suppliers,
@@ -161,7 +163,6 @@ export const SupplierProvider = ({ children }) => {
   );
 };
 
-// Custom hook to use supplier context
 export const useSupplier = () => {
   const context = useContext(SupplierContext);
   if (!context) {

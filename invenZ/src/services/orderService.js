@@ -1,3 +1,4 @@
+// src/services/orderService.js
 import api from './api';
 
 export const orderService = {
@@ -5,7 +6,6 @@ export const orderService = {
   // PURCHASE ORDERS
   // ============================================
 
-  // Get all purchase orders
   getPurchaseOrders: async (params = {}) => {
     try {
       const response = await api.get('/orders/purchase', { params });
@@ -15,7 +15,6 @@ export const orderService = {
     }
   },
 
-  // Get purchase order by ID
   getPurchaseOrderById: async (id) => {
     try {
       const response = await api.get(`/orders/purchase/${id}`);
@@ -25,7 +24,6 @@ export const orderService = {
     }
   },
 
-  // Create purchase order
   createPurchaseOrder: async (orderData) => {
     try {
       const response = await api.post('/orders/purchase', orderData);
@@ -35,7 +33,6 @@ export const orderService = {
     }
   },
 
-  // Update purchase order
   updatePurchaseOrder: async (id, orderData) => {
     try {
       const response = await api.put(`/orders/purchase/${id}`, orderData);
@@ -45,7 +42,6 @@ export const orderService = {
     }
   },
 
-  // Delete purchase order
   deletePurchaseOrder: async (id) => {
     try {
       const response = await api.delete(`/orders/purchase/${id}`);
@@ -55,10 +51,10 @@ export const orderService = {
     }
   },
 
-  // Update purchase order status
+  // ✅ FIXED: patch → put
   updatePurchaseOrderStatus: async (id, status) => {
     try {
-      const response = await api.patch(`/orders/purchase/${id}/status`, { status });
+      const response = await api.put(`/orders/purchase/${id}/status`, { status });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to update order status' };
@@ -69,7 +65,6 @@ export const orderService = {
   // SALES ORDERS
   // ============================================
 
-  // Get all sales orders
   getSalesOrders: async (params = {}) => {
     try {
       const response = await api.get('/orders/sales', { params });
@@ -79,7 +74,6 @@ export const orderService = {
     }
   },
 
-  // Get sales order by ID
   getSalesOrderById: async (id) => {
     try {
       const response = await api.get(`/orders/sales/${id}`);
@@ -89,7 +83,6 @@ export const orderService = {
     }
   },
 
-  // Create sales order
   createSalesOrder: async (orderData) => {
     try {
       const response = await api.post('/orders/sales', orderData);
@@ -99,7 +92,6 @@ export const orderService = {
     }
   },
 
-  // Update sales order
   updateSalesOrder: async (id, orderData) => {
     try {
       const response = await api.put(`/orders/sales/${id}`, orderData);
@@ -109,7 +101,6 @@ export const orderService = {
     }
   },
 
-  // Delete sales order
   deleteSalesOrder: async (id) => {
     try {
       const response = await api.delete(`/orders/sales/${id}`);
@@ -119,10 +110,10 @@ export const orderService = {
     }
   },
 
-  // Update sales order status
+  // ✅ FIXED: patch → put
   updateSalesOrderStatus: async (id, status) => {
     try {
-      const response = await api.patch(`/orders/sales/${id}/status`, { status });
+      const response = await api.put(`/orders/sales/${id}/status`, { status });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to update order status' };
@@ -133,7 +124,6 @@ export const orderService = {
   // ORDER STATISTICS
   // ============================================
 
-  // Get order statistics
   getOrderStats: async () => {
     try {
       const response = await api.get('/orders/stats');
@@ -143,7 +133,6 @@ export const orderService = {
     }
   },
 
-  // Get recent orders
   getRecentOrders: async (limit = 10) => {
     try {
       const response = await api.get('/orders/recent', { params: { limit } });
