@@ -6,11 +6,12 @@ const morgan = require('morgan');
 const dotenv = require('dotenv');
 
 // Routes
-const categoryRoutes = require('./routes/categoryRoutes');
-const supplierRoutes = require('./routes/supplierRoutes');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const stockRoutes = require('./routes/stockRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const supplierRoutes = require('./routes/supplierRoutes');
+const orderRoutes = require('./routes/orderRoutes');
 
 // Middleware
 const errorHandler = require('./middleware/errorHandler');
@@ -35,22 +36,19 @@ app.use('/api/products', productRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/suppliers', supplierRoutes);
-
-// ✅ Temporary fix for missing routes - return empty data
-app.get('/api/orders/purchase', (req, res) => {
-  res.json({ orders: [], count: 0 });
-});
-app.get('/api/orders/sales', (req, res) => {
-  res.json({ orders: [], count: 0 });
-});
-app.get('/api/orders/stats', (req, res) => {
-  res.json({ total: 0, pending: 0, completed: 0 });
-});
-
+app.use('/api/orders', orderRoutes);
 
 // Health Check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running' });
+});
+
+// 404 Handler for unknown routes
+app.use((req, res) => {
+  res.status(404).json({ 
+    success: false, 
+    message: `Route ${req.method} ${req.originalUrl} not found` 
+  });
 });
 
 // Error Handler
