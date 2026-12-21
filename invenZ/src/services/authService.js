@@ -1,125 +1,146 @@
-// src/services/authService.js - DEMO MODE (Backend නැතුව)
-import api from './api';
+// src/context/AuthContext.jsx
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import api from '../services/api';
 
-// ✅ Demo users for testing
-const DEMO_USERS = [
-  { id: 1, name: 'Admin', email: 'admin@invenz.com', password: 'admin123', role: 'Administrator' },
-  { id: 2, name: 'Manager', email: 'manager@invenz.com', password: 'manager123', role: 'Manager' },
-  { id: 3, name: 'Staff', email: 'staff@invenz.com', password: 'staff123', role: 'Staff' }
-];
+const AuthContext = createContext();
 
-export const authService = {
-  // ✅ Demo Login (No Backend)
-  login: async (email, password) => {
-    try {
-      // Find user in demo list
-      const foundUser = DEMO_USERS.find(u => 
-        u.email === email && u.password === password
-      );
-      
-      if (!foundUser) {
-        throw new Error('Invalid email or password');
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem('auth_user');
+    const token = localStorage.getItem('token');
+    if (savedUser && token) {
+      try {
+        const userData = JSON.parse(savedUser);
+        setUser(userData);
+        setIsAuthenticated(true);
+      } catch (e) {
+        localStorage.removeItem('auth_user');
+        localStorage.removeItem('token');
       }
-      
-      // Create user session
-      const userData = {
-        id: foundUser.id,
-        name: foundUser.name,
-        email: foundUser.email,
-        role: foundUser.role
-      };
-      
-      localStorage.setItem('token', 'demo-token-12345');
-      localStorage.setItem('user', JSON.stringify(userData));
-      
-      return { 
-        success: true, 
-        message: 'Login successful',
-        data: { user: userData, token: 'demo-token-12345' }
-      };
-    } catch (error) {
-      throw { message: error.message || 'Login failed' };
     }
-  },
+    setLoading(false);
+  }, []);
 
-  // ✅ Demo Register (No Backend)
-  register: async (userData) => {
+  const login = async (email, password) => {
     try {
-      const existingUser = DEMO_USERS.find(u => u.email === userData.email);
-      if (existingUser) {
-        throw new Error('Email already exists');
-      }
-      
-      const newUser = {
-        id: DEMO_USERS.length + 1,
+      setLoading(true);
+      setError(null);
+      const response = await api.post('/auth/login', { email, password });
+      const { token, user: userData } = response.data;
+
+      const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name)}&background=1B5E20&color=fff&bold=true&size=40`;
+      const sessionUser = { ...userData, avatar };
+
+      localStorage.setItem('token', token);
+      localStorage.setItem('auth_user', JSON.stringify(sessionUser));
+
+      setUser(sessionUser);
+      setIsAuthenticated(true);
+      setLoading(false);
+      return { user: sessionUser, message: 'Login successful!' };
+    } catch (err) {
+      setError(err.response?.data?.message || 'Login failed');
+      setLoading(false);
+      throw new Error(err.response?.data?.message || 'Login failed');
+    }
+  };
+
+  const register = async (userData) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await api.post('/auth/register', {
         name: userData.name,
         email: userData.email,
         password: userData.password,
-        role: 'Staff'
-      };
-      
-      DEMO_USERS.push(newUser);
-      
-      return { 
-        success: true, 
-        message: 'Registration successful',
-        data: { user: newUser }
-      };
-    } catch (error) {
-      throw { message: error.message || 'Registration failed' };
-    }
-  },
+      });
+      const { token, user: newUser } = response.data;
 
-  // Logout user
-  logout: () => {
+      const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(newUser.name)}&background=4CAF50&color=fff&bold=true&size=40`;
+      const sessionUser = { ...newUser, avatar };
+
+      localStorage.setItem('token', token);
+      localStorage.setItem('auth_user', JSON.stringify(sessionUser));
+
+      setUser(sessionUser);
+      setIsAuthenticated(true);
+      setLoading(false);
+      return { user: sessionUser, message: 'Account created successfully!' };
+    } catch (err) {
+      setError(err.response?.data?.message || 'Registration failed');
+      setLoading(false);
+      throw new Error(err.response?.data?.message || 'Registration failed');
+    }
+  };
+
+  const signup = register;
+
+  const logout = async () => {
     localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
-  },
+    localStorage.removeItem('auth_user');
+    setUser(null);
+    setIsAuthenticated(false);
+    setError(null);
+    return { message: 'Logged out successfully' };
+  };
 
-  // Get current user
-  getCurrentUser: () => {
-    const user = localStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
-  },
+  const updateProfile = async (userData) => {
+    const updatedUser = { ...user, ...userData };
+    setUser(updatedUser);
+    localStorage.setItem('auth_user', JSON.stringify(updatedUser));
+    return { user: updatedUser, message: 'Profile updated' };
+  };
 
-  // Get token
-  getToken: () => {
-    return localStorage.getItem('token');
-  },
+  const changePassword = async (currentPassword, newPassword) => {
+    throw new Error('Password change feature coming soon');
+  };
 
-  // Check if user is authenticated
-  isAuthenticated: () => {
-    return !!localStorage.getItem('token');
-  },
+  const forgotPassword = async (email) => {
+    throw new Error('Password reset feature coming soon');
+  };
 
-  // Forgot password (Demo)
-  forgotPassword: async (email) => {
-    const foundUser = DEMO_USERS.find(u => u.email === email);
-    if (!foundUser) {
-      throw { message: 'Email not found' };
-    }
-    return { success: true, message: 'Reset link sent to your email' };
-  },
+  const resetPassword = async (token, password) => {
+    throw new Error('Password reset feature coming soon');
+  };
 
-  // Reset password (Demo)
-  resetPassword: async (token, password) => {
-    return { success: true, message: 'Password reset successfully' };
-  },
+  const getCurrentUser = () => user;
+  const hasRole = (role) => user?.role === role;
 
-  // Update profile (Demo)
-  updateProfile: async (userData) => {
-    const user = authService.getCurrentUser();
-    if (user) {
-      const updatedUser = { ...user, ...userData };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      return { success: true, data: { user: updatedUser } };
-    }
-    throw { message: 'User not found' };
-  },
+  const value = {
+    currentUser: user,
+    userProfile: user,
+    loading,
+    error,
+    isAuthenticated,
+    login,
+    signup,
+    logout,
+    register,
+    updateProfile,
+    changePassword,
+    forgotPassword,
+    resetPassword,
+    getCurrentUser,
+    hasRole,
+    users: [],
+  };
 
-  // Change password (Demo)
-  changePassword: async (currentPassword, newPassword) => {
-    return { success: true, message: 'Password changed successfully' };
-  }
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 };

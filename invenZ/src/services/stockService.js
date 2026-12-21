@@ -1,3 +1,4 @@
+// src/services/stockService.js
 import api from './api';
 
 export const stockService = {
@@ -5,7 +6,6 @@ export const stockService = {
   // STOCK OVERVIEW
   // ============================================
 
-  // Get stock overview
   getStockOverview: async () => {
     try {
       const response = await api.get('/stock/overview');
@@ -15,20 +15,18 @@ export const stockService = {
     }
   },
 
-  // Get stock by product ID
   getStockByProduct: async (productId) => {
     try {
-      const response = await api.get(`/stock/product/${productId}`);
-      return response.data;
+      const response = await api.get(`/products/${productId}`);
+      return response.data.product;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch product stock' };
     }
   },
 
-  // Get all stock items
   getAllStock: async (params = {}) => {
     try {
-      const response = await api.get('/stock', { params });
+      const response = await api.get('/products', { params });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock' };
@@ -39,7 +37,6 @@ export const stockService = {
   // STOCK MOVEMENTS
   // ============================================
 
-  // Get stock movements
   getStockMovements: async (params = {}) => {
     try {
       const response = await api.get('/stock/movements', { params });
@@ -49,20 +46,20 @@ export const stockService = {
     }
   },
 
-  // Get stock movements by product
   getProductMovements: async (productId, params = {}) => {
     try {
-      const response = await api.get(`/stock/movements/product/${productId}`, { params });
+      const response = await api.get('/stock/movements', {
+        params: { ...params, productId }
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch product movements' };
     }
   },
 
-  // Get recent stock movements
   getRecentMovements: async (limit = 10) => {
     try {
-      const response = await api.get('/stock/movements/recent', { params: { limit } });
+      const response = await api.get('/stock/movements', { params: { limit } });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch recent movements' };
@@ -73,27 +70,34 @@ export const stockService = {
   // STOCK ADJUSTMENTS
   // ============================================
 
-  // Add stock (IN)
   addStock: async (data) => {
     try {
-      const response = await api.post('/stock/add', data);
+      const response = await api.post('/stock/adjust', {
+        product_id: data.productId || data.product_id,
+        adjustment_type: 'increase',
+        quantity: data.quantity,
+        reason: data.reason || 'Stock added'
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to add stock' };
     }
   },
 
-  // Remove stock (OUT)
   removeStock: async (data) => {
     try {
-      const response = await api.post('/stock/remove', data);
+      const response = await api.post('/stock/adjust', {
+        product_id: data.productId || data.product_id,
+        adjustment_type: 'decrease',
+        quantity: data.quantity,
+        reason: data.reason || 'Stock removed'
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to remove stock' };
     }
   },
 
-  // Adjust stock
   adjustStock: async (data) => {
     try {
       const response = await api.post('/stock/adjust', data);
@@ -103,11 +107,15 @@ export const stockService = {
     }
   },
 
-  // Bulk stock adjustment
   bulkAdjustStock: async (adjustments) => {
+    // Not implemented in backend yet - loop through
     try {
-      const response = await api.post('/stock/bulk-adjust', { adjustments });
-      return response.data;
+      const results = [];
+      for (const adj of adjustments) {
+        const res = await api.post('/stock/adjust', adj);
+        results.push(res.data);
+      }
+      return { results };
     } catch (error) {
       throw error.response?.data || { message: 'Failed to bulk adjust stock' };
     }
@@ -117,7 +125,6 @@ export const stockService = {
   // LOW STOCK
   // ============================================
 
-  // Get low stock items
   getLowStock: async () => {
     try {
       const response = await api.get('/stock/low-stock');
@@ -127,7 +134,6 @@ export const stockService = {
     }
   },
 
-  // Get out of stock items
   getOutOfStock: async () => {
     try {
       const response = await api.get('/stock/out-of-stock');
@@ -137,11 +143,16 @@ export const stockService = {
     }
   },
 
-  // Get stock alerts
   getStockAlerts: async () => {
     try {
-      const response = await api.get('/stock/alerts');
-      return response.data;
+      const [low, out] = await Promise.all([
+        api.get('/stock/low-stock'),
+        api.get('/stock/out-of-stock')
+      ]);
+      return {
+        lowStock: low.data.products || [],
+        outOfStock: out.data.products || []
+      };
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock alerts' };
     }
@@ -151,31 +162,28 @@ export const stockService = {
   // STOCK STATISTICS
   // ============================================
 
-  // Get stock statistics
   getStockStats: async () => {
     try {
-      const response = await api.get('/stock/stats');
+      const response = await api.get('/stock/overview');
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock statistics' };
     }
   },
 
-  // Get stock by category
   getStockByCategory: async () => {
     try {
-      const response = await api.get('/stock/by-category');
+      const response = await api.get('/categories');
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock by category' };
     }
   },
 
-  // Get stock value
   getStockValue: async () => {
     try {
-      const response = await api.get('/stock/value');
-      return response.data;
+      const response = await api.get('/stock/overview');
+      return { totalValue: response.data.totalValue };
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock value' };
     }
@@ -185,20 +193,22 @@ export const stockService = {
   // STOCK HISTORY
   // ============================================
 
-  // Get stock history
   getStockHistory: async (productId, params = {}) => {
     try {
-      const response = await api.get(`/stock/history/${productId}`, { params });
+      const response = await api.get('/stock/movements', {
+        params: { ...params, productId }
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock history' };
     }
   },
 
-  // Get stock summary by date range
   getStockSummary: async (startDate, endDate) => {
     try {
-      const response = await api.get('/stock/summary', { params: { startDate, endDate } });
+      const response = await api.get('/stock/movements', {
+        params: { startDate, endDate }
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || { message: 'Failed to fetch stock summary' };

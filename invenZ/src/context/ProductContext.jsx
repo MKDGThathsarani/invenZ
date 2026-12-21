@@ -2,6 +2,7 @@
 import React, { createContext, useState, useContext, useCallback, useEffect } from 'react';
 import productService from '../services/productService';
 import { useNotification } from './NotificationContext';
+import { useAuth } from './AuthContext';
 
 const ProductContext = createContext(null);
 
@@ -13,6 +14,7 @@ export const ProductProvider = ({ children }) => {
   const [totalCount, setTotalCount] = useState(0);
 
   const { success, error: showError } = useNotification();
+  const { isAuthenticated } = useAuth(); // ✅ Login වෙලාද බලන්න
 
   const loadProducts = useCallback(async (params = {}) => {
     try {
@@ -47,12 +49,12 @@ export const ProductProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await productService.addProduct(data);
-      
+
       setProducts(prev => [response, ...prev]);
       setTotalCount(prev => prev + 1);
-      
+
       success('Product created successfully! 🎉');
       setLoading(false);
       return response;
@@ -85,11 +87,13 @@ export const ProductProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // Initial load
+  // ✅ Initial load - ONLY when authenticated
   useEffect(() => {
-    loadProducts();
-    loadCategories();
-  }, []);
+    if (isAuthenticated) {
+      loadProducts();
+      loadCategories();
+    }
+  }, [isAuthenticated, loadProducts, loadCategories]);
 
   const value = {
     products,

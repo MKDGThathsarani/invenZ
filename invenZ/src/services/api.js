@@ -29,19 +29,25 @@ api.interceptors.response.use(
   (error) => {
     // Handle 401 Unauthorized
     if (error.response?.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+      const isLoginPage = window.location.pathname === '/login' ||
+                          window.location.pathname === '/register';
+
+      // Only redirect if NOT already on login/register page
+      if (!isLoginPage) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('auth_user');
+        window.location.href = '/login';
+      }
     }
-    
+
     // Handle network errors
     if (!error.response) {
       console.error('Network Error:', error.message);
-      return Promise.reject({ 
-        message: 'Network error. Please check your connection.' 
+      return Promise.reject({
+        message: 'Network error. Please check your connection.'
       });
     }
-    
+
     return Promise.reject(error);
   }
 );
