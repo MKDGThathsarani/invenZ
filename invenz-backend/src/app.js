@@ -46,12 +46,7 @@ app.get('/api/orders/sales', (req, res) => {
 app.get('/api/orders/stats', (req, res) => {
   res.json({ total: 0, pending: 0, completed: 0 });
 });
-app.get('/api/stock/movements', (req, res) => {
-  res.json({ movements: [], count: 0 });
-});
-app.get('/api/stock/overview', (req, res) => {
-  res.json({ totalItems: 0, totalValue: 0, lowStock: 0 });
-});
+
 
 // Health Check
 app.get('/api/health', (req, res) => {
