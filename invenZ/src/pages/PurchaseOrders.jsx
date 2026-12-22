@@ -17,8 +17,8 @@ const PurchaseOrders = () => {
     createPurchaseOrder,
     deletePurchaseOrder
   } = useOrder();
-  const { suppliers = [] } = useSupplier();
-  const { products = [] } = useProduct();
+  const { suppliers = [], loadSuppliers } = useSupplier();  // ✅ loadSuppliers
+  const { products = [], loadProducts } = useProduct();    // ✅ loadProducts
   const { success, error } = useNotification();
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -27,15 +27,19 @@ const PurchaseOrders = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        await loadPurchaseOrders();
+        await Promise.all([
+          loadPurchaseOrders(),
+          loadSuppliers(),  // ✅ Suppliers load
+          loadProducts(),   // ✅ Products load
+        ]);
       } catch (err) {
-        console.error('Load purchase orders error:', err);
+        console.error('Load data error:', err);
       } finally {
         setLoading(false);
       }
     };
     loadData();
-  }, [loadPurchaseOrders]);
+  }, [loadPurchaseOrders, loadSuppliers, loadProducts]);
 
   const handleCreate = async (formData) => {
     try {
@@ -60,7 +64,7 @@ const PurchaseOrders = () => {
   };
 
   const handleDelete = async (order) => {
-    if (!window.confirm(`Delete order ${order.order_number || order.orderNumber}?`)) return;
+    if (!window.confirm(`Delete purchase order ${order.order_number || order.orderNumber}?`)) return;
     try {
       await deletePurchaseOrder(order.id);
       success('Order deleted!');
