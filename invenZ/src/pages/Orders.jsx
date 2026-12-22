@@ -74,25 +74,44 @@ const Orders = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="orders-tabs">
-        <button
-          className={`tab-btn ${activeTab === 'purchase' ? 'active' : ''}`}
-          onClick={() => setActiveTab('purchase')}
-        >
-          📦 Purchase Orders
-          <span className="tab-count">{purchaseOrders?.length || 0}</span>
-        </button>
-        <button
-          className={`tab-btn ${activeTab === 'sales' ? 'active' : ''}`}
-          onClick={() => setActiveTab('sales')}
-        >
-          💰 Sales Orders
-          <span className="tab-count">{salesOrders?.length || 0}</span>
-        </button>
+      {/* Tabs + New Buttons */}
+      <div className="orders-tabs-bar">
+        <div className="orders-tabs">
+          <button
+            className={`tab-btn ${activeTab === 'purchase' ? 'active' : ''}`}
+            onClick={() => setActiveTab('purchase')}
+          >
+            📦 Purchase Orders
+            <span className="tab-count">{purchaseOrders?.length || 0}</span>
+          </button>
+          <button
+            className={`tab-btn ${activeTab === 'sales' ? 'active' : ''}`}
+            onClick={() => setActiveTab('sales')}
+          >
+            💰 Sales Orders
+            <span className="tab-count">{salesOrders?.length || 0}</span>
+          </button>
+        </div>
+
+        {/* ✅ New Order buttons */}
+        {activeTab === 'purchase' && (
+          <button
+            className="btn-new"
+            onClick={() => navigate('/orders/purchase')}
+          >
+            + New Purchase Order
+          </button>
+        )}
+        {activeTab === 'sales' && (
+          <button
+            className="btn-new"
+            onClick={() => navigate('/orders/sales')}
+          >
+            + New Sales Order
+          </button>
+        )}
       </div>
 
-      {/* Purchase Orders Tab */}
       {activeTab === 'purchase' && (
         <div className="orders-section">
           <PurchaseOrderList
@@ -104,7 +123,6 @@ const Orders = () => {
         </div>
       )}
 
-      {/* Sales Orders Tab */}
       {activeTab === 'sales' && (
         <div className="orders-section">
           <SalesOrderList

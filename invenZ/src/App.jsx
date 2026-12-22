@@ -1,4 +1,4 @@
-// src/App.jsx - FIXED (Conflict ඉවත් කර ඇත)
+// src/App.jsx
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout';
@@ -78,7 +78,7 @@ function App() {
                       <Route path="/stock" element={<Layout><Stock /></Layout>} />
                       <Route path="/stock/movements" element={<Layout><StockMovements /></Layout>} />
                       
-                      {/* Orders */}
+                      {/* Orders - forms modal එකක් විදිහට */}
                       <Route path="/orders" element={<Layout><Orders /></Layout>} />
                       <Route path="/orders/purchase" element={<Layout><PurchaseOrders /></Layout>} />
                       <Route path="/orders/sales" element={<Layout><SalesOrders /></Layout>} />

@@ -1,10 +1,8 @@
 // src/components/orders/SalesOrderList.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import './SalesOrderList.css';
 
 const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
 
@@ -17,7 +15,6 @@ const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
     delivered: 'success'
   };
 
-  // 🔄 Map snake_case → camelCase safely
   const normalizedOrders = orders.map(order => ({
     id: order.id,
     orderNumber: order.order_number || order.orderNumber || '-',
@@ -43,12 +40,6 @@ const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
     <div className="sales-order-list">
       <div className="list-header">
         <h3>🛒 Sales Orders</h3>
-        <button
-          className="btn-add"
-          onClick={() => navigate('/orders/sales/add')}
-        >
-          + New Order
-        </button>
       </div>
 
       <div className="list-filters">
