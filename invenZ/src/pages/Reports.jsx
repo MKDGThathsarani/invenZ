@@ -1,9 +1,9 @@
-// src/pages/Reports.jsx - WITH ERROR HANDLING
+// src/pages/Reports.jsx - With Real Backend Data
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { reportService } from '../services';
 import './Reports.css';
 
-// ✅ Dynamic imports with error handling
 const Reports = () => {
   const navigate = useNavigate();
   const [reportType, setReportType] = useState('sales');
@@ -15,57 +15,6 @@ const Reports = () => {
   const [reportData, setReportData] = useState(null);
   const [exportError, setExportError] = useState(null);
 
-  // ✅ DEMO DATA - Backend නැතුව වැඩ කරයි
-  const reportDataMap = {
-    sales: {
-      title: 'Sales Report',
-      icon: '📊',
-      columns: ['ID', 'Product', 'Quantity', 'Amount', 'Date'],
-      data: [
-        { id: 1, product: 'Premium Rice', quantity: 50, amount: 7500, date: '2026-07-20' },
-        { id: 2, product: 'Sugar', quantity: 30, amount: 3000, date: '2026-07-21' },
-        { id: 3, product: 'Laptop', quantity: 5, amount: 275000, date: '2026-07-22' },
-        { id: 4, product: 'Wheat Flour', quantity: 20, amount: 2400, date: '2026-07-22' },
-        { id: 5, product: 'Rice Cooker', quantity: 10, amount: 15000, date: '2026-07-23' }
-      ]
-    },
-    stock: {
-      title: 'Stock Report',
-      icon: '📦',
-      columns: ['ID', 'Product', 'Category', 'Current Stock', 'Min Stock', 'Status'],
-      data: [
-        { id: 1, product: 'Premium Rice', category: 'Food', currentStock: 45, minStock: 10, status: 'In Stock' },
-        { id: 2, product: 'Sugar', category: 'Food', currentStock: 8, minStock: 10, status: 'Low Stock' },
-        { id: 3, product: 'Laptop', category: 'Electronics', currentStock: 2, minStock: 5, status: 'Critical' },
-        { id: 4, product: 'Wheat Flour', category: 'Food', currentStock: 45, minStock: 15, status: 'In Stock' },
-        { id: 5, product: 'Office Chair', category: 'Furniture', currentStock: 20, minStock: 5, status: 'In Stock' }
-      ]
-    },
-    suppliers: {
-      title: 'Supplier Report',
-      icon: '🏢',
-      columns: ['ID', 'Supplier', 'Contact', 'Email', 'Products', 'Rating'],
-      data: [
-        { id: 1, supplier: 'Tech Distributors Ltd', contact: 'Mr. Kumar', email: 'tech@dist.com', products: 15, rating: 4.5 },
-        { id: 2, supplier: 'Food Supply Co.', contact: 'Mrs. Perera', email: 'food@supply.com', products: 25, rating: 4.8 },
-        { id: 3, supplier: 'Fashion Hub', contact: 'Ms. Silva', email: 'fashion@hub.com', products: 8, rating: 4.2 },
-        { id: 4, supplier: 'Fresh Foods', contact: 'Mr. Jayasinghe', email: 'fresh@foods.com', products: 12, rating: 4.6 }
-      ]
-    },
-    profit: {
-      title: 'Profit Report',
-      icon: '💰',
-      columns: ['ID', 'Product', 'Purchase Price', 'Selling Price', 'Profit', 'Margin %'],
-      data: [
-        { id: 1, product: 'Premium Rice', purchasePrice: 120, sellingPrice: 150, profit: 30, margin: 25 },
-        { id: 2, product: 'Sugar', purchasePrice: 80, sellingPrice: 100, profit: 20, margin: 25 },
-        { id: 3, product: 'Laptop', purchasePrice: 45000, sellingPrice: 55000, profit: 10000, margin: 22 },
-        { id: 4, product: 'Wheat Flour', purchasePrice: 90, sellingPrice: 120, profit: 30, margin: 33 },
-        { id: 5, product: 'Office Chair', purchasePrice: 15000, sellingPrice: 25000, profit: 10000, margin: 40 }
-      ]
-    }
-  };
-
   const reportTypes = [
     { id: 'sales', label: 'Sales Report', icon: '📊' },
     { id: 'stock', label: 'Stock Report', icon: '📦' },
@@ -73,25 +22,95 @@ const Reports = () => {
     { id: 'profit', label: 'Profit Report', icon: '💰' }
   ];
 
-  // ✅ Generate Report - Demo Data
-  const handleGenerate = () => {
+  // ✅ Generate Report from real backend
+  const handleGenerate = async () => {
     setLoading(true);
     setExportError(null);
-    setTimeout(() => {
-      const data = reportDataMap[reportType];
+
+    try {
+      let data = null;
+      const params = {};
+      if (dateRange.start) params.from = dateRange.start;
+      if (dateRange.end) params.to = dateRange.end;
+
+      if (reportType === 'sales') {
+        const response = await reportService.getSalesReport(params);
+        data = {
+          title: 'Sales Report',
+          icon: '📊',
+          columns: ['Order No', 'Customer', 'Status', 'Amount', 'Date'],
+          data: (response.orders || []).map(o => ({
+            order_no: o.order_number,
+            customer: o.customer_name,
+            status: o.status,
+            amount: parseFloat(o.total_amount) || 0,
+            date: o.order_date,
+          })),
+          total: (response.orders || []).length,
+        };
+      } else if (reportType === 'stock') {
+        const response = await reportService.getStockReport();
+        data = {
+          title: 'Stock Report',
+          icon: '📦',
+          columns: ['SKU', 'Product', 'Category', 'Current Stock', 'Min Stock', 'Status'],
+          data: (response.products || []).map(p => ({
+            sku: p.sku,
+            product: p.name,
+            category: p.category || '-',
+            current_stock: p.current_stock,
+            min_stock: p.min_stock,
+            status: p.current_stock === 0 ? 'Out of Stock' :
+                    p.current_stock <= p.min_stock ? 'Low Stock' : 'In Stock',
+          })),
+          total: (response.products || []).length,
+        };
+      } else if (reportType === 'suppliers') {
+        const response = await reportService.getSupplierReport();
+        data = {
+          title: 'Supplier Report',
+          icon: '🏢',
+          columns: ['Name', 'Contact', 'Email', 'Phone', 'Status'],
+          data: (response.suppliers || []).map(s => ({
+            name: s.name,
+            contact: s.contact_person || '-',
+            email: s.email || '-',
+            phone: s.phone || '-',
+            status: s.status,
+          })),
+          total: (response.suppliers || []).length,
+        };
+      } else if (reportType === 'profit') {
+        const response = await reportService.getProfitReport(params);
+        data = {
+          title: 'Profit Report',
+          icon: '💰',
+          columns: ['SKU', 'Product', 'Qty Sold', 'Revenue', 'Cost', 'Profit'],
+          data: (response.products || []).map(p => ({
+            sku: p.sku,
+            product: p.product_name,
+            qty_sold: p.total_quantity_sold,
+            revenue: parseFloat(p.total_revenue) || 0,
+            cost: parseFloat(p.total_cost) || 0,
+            profit: parseFloat(p.profit) || 0,
+          })),
+          total: (response.products || []).length,
+        };
+      }
+
       setReportData({
-        title: data.title,
-        icon: data.icon,
+        ...data,
         generated: new Date().toLocaleString(),
-        columns: data.columns,
-        data: data.data,
-        total: data.data.length
       });
+    } catch (error) {
+      console.error('Generate report error:', error);
+      setExportError('Failed to generate report. Please try again.');
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
-  // ✅ Export to Excel with error handling
+  // ✅ Export to Excel
   const exportToExcel = async () => {
     if (!reportData) {
       alert('Please generate a report first!');
@@ -99,14 +118,12 @@ const Reports = () => {
     }
 
     try {
-      // Dynamic import for xlsx
       const XLSX = await import('xlsx');
-      
       const excelData = reportData.data.map(item => {
         const row = {};
         reportData.columns.forEach(col => {
           const key = col.toLowerCase().replace(/ /g, '_');
-          row[col] = item[key] || item[col.toLowerCase()] || '';
+          row[col] = item[key] !== undefined ? item[key] : '';
         });
         return row;
       });
@@ -114,53 +131,31 @@ const Reports = () => {
       const ws = XLSX.utils.json_to_sheet(excelData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Report');
-
-      // Auto column widths
-      const colWidths = [];
-      reportData.columns.forEach((col, index) => {
-        let maxLen = col.length;
-        excelData.forEach(row => {
-          const val = String(row[col] || '');
-          if (val.length > maxLen) maxLen = val.length;
-        });
-        colWidths.push({ wch: Math.min(Math.max(maxLen + 4, 12), 30) });
-      });
-      ws['!cols'] = colWidths;
-
       XLSX.writeFile(wb, `${reportData.title}_${new Date().toISOString().slice(0,10)}.xlsx`);
-      alert('✅ Excel file downloaded successfully!');
+      alert('✅ Excel file downloaded!');
     } catch (error) {
       console.error('Excel export error:', error);
-      setExportError('Failed to export Excel. Please make sure xlsx package is installed.');
-      alert('❌ Failed to export Excel. Please install xlsx package: npm install xlsx');
+      setExportError('Failed to export Excel. Please install xlsx: npm install xlsx');
     }
   };
 
-  // ✅ Export to PDF with error handling
+  // ✅ Export to PDF
   const exportToPDF = async () => {
     if (!reportData) {
-      alert('⚠️ Please generate a report first!');
+      alert('Please generate a report first!');
       return;
     }
 
     try {
-      // Dynamic imports for pdf libraries
       const jsPDFModule = await import('jspdf');
       const autoTableModule = await import('jspdf-autotable');
-      
       const jsPDF = jsPDFModule.default;
       const autoTable = autoTableModule.default;
 
-      const doc = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4'
-      });
-
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
 
-      // Header
       doc.setFontSize(20);
       doc.setTextColor('#1B5E20');
       doc.text(`${reportData.icon} InvenZ - ${reportData.title}`, 14, 20);
@@ -171,27 +166,20 @@ const Reports = () => {
       doc.text(`Total Records: ${reportData.total}`, 14, 36);
 
       doc.setDrawColor('#1B5E20');
-      doc.setLineWidth(0.5);
       doc.line(14, 40, pageWidth - 14, 40);
 
-      // Table
       const tableHeaders = reportData.columns;
       const tableRows = reportData.data.map(item => {
         return reportData.columns.map(col => {
           const key = col.toLowerCase().replace(/ /g, '_');
-          let value = item[key] || item[col.toLowerCase()] || '';
-          
-          if (typeof value === 'number' && 
-              (col.toLowerCase().includes('price') || 
-               col.toLowerCase().includes('amount') || 
-               col.toLowerCase().includes('profit'))) {
+          let value = item[key];
+          if (value === undefined || value === null) value = '';
+          if (typeof value === 'number' && (col.toLowerCase().includes('amount') || col.toLowerCase().includes('revenue') || col.toLowerCase().includes('cost') || col.toLowerCase().includes('profit'))) {
             value = `Rs. ${value.toLocaleString()}`;
           }
-          
           if (col.toLowerCase().includes('date') && value) {
             value = new Date(value).toLocaleDateString();
           }
-          
           return value;
         });
       });
@@ -200,48 +188,22 @@ const Reports = () => {
         head: [tableHeaders],
         body: tableRows,
         startY: 45,
-        styles: {
-          fontSize: 8,
-          cellPadding: 3,
-          lineColor: '#ddd',
-          lineWidth: 0.1
-        },
-        headStyles: {
-          fillColor: '#1B5E20',
-          textColor: '#FFFFFF',
-          fontSize: 9,
-          fontStyle: 'bold',
-          halign: 'center'
-        },
-        alternateRowStyles: {
-          fillColor: '#F5F9F5'
-        },
+        styles: { fontSize: 8, cellPadding: 3 },
+        headStyles: { fillColor: '#1B5E20', textColor: '#FFFFFF' },
+        alternateRowStyles: { fillColor: '#F5F9F5' },
         margin: { left: 14, right: 14 },
-        tableWidth: 'auto',
-        didDrawPage: function(data) {
-          const footerY = pageHeight - 10;
+        didDrawPage: () => {
           doc.setFontSize(8);
           doc.setTextColor('#999');
-          doc.text(
-            `© ${new Date().getFullYear()} InvenZ - Smart Inventory Management`, 
-            14, 
-            footerY
-          );
-          doc.text(
-            `Page ${doc.internal.getCurrentPageInfo().pageNumber}`, 
-            pageWidth - 20, 
-            footerY
-          );
+          doc.text(`© ${new Date().getFullYear()} InvenZ`, 14, pageHeight - 10);
         }
       });
 
       doc.save(`${reportData.title}_${new Date().toISOString().slice(0,10)}.pdf`);
-      alert('✅ PDF file downloaded successfully!');
-
+      alert('✅ PDF file downloaded!');
     } catch (error) {
       console.error('PDF export error:', error);
-      setExportError('Failed to export PDF. Please make sure jspdf and jspdf-autotable are installed.');
-      alert('❌ Failed to export PDF. Please install: npm install jspdf jspdf-autotable');
+      setExportError('Failed to export PDF. Please install: npm install jspdf jspdf-autotable');
     }
   };
 
@@ -253,9 +215,7 @@ const Reports = () => {
         <h1>📋 Reports</h1>
         <p>Generate and view reports for your business</p>
         {exportError && (
-          <div className="error-banner">
-            <span>⚠️</span> {exportError}
-          </div>
+          <div className="error-banner"><span>⚠️</span> {exportError}</div>
         )}
       </div>
 
@@ -307,12 +267,8 @@ const Reports = () => {
               </div>
             </div>
             <div className="report-actions">
-              <button className="btn-excel" onClick={exportToExcel}>
-                📥 Export Excel
-              </button>
-              <button className="btn-pdf" onClick={exportToPDF}>
-                📄 Export PDF
-              </button>
+              <button className="btn-excel" onClick={exportToExcel}>📥 Export Excel</button>
+              <button className="btn-pdf" onClick={exportToPDF}>📄 Export PDF</button>
             </div>
           </div>
 
@@ -331,50 +287,40 @@ const Reports = () => {
                 </tr>
               </thead>
               <tbody>
-                {reportData.data.map((item, rowIndex) => (
-                  <tr key={rowIndex}>
-                    {reportData.columns.map((col, colIndex) => {
-                      const key = col.toLowerCase().replace(/ /g, '_');
-                      let value = item[key] || item[col.toLowerCase()] || '';
-                      
-                      // Format numbers
-                      if (typeof value === 'number' && 
-                          (col.toLowerCase().includes('price') || 
-                           col.toLowerCase().includes('amount') || 
-                           col.toLowerCase().includes('profit') ||
-                           col.toLowerCase().includes('value'))) {
-                        value = `Rs. ${value.toLocaleString()}`;
-                      }
-                      
-                      // Format dates
-                      if (col.toLowerCase().includes('date') && value) {
-                        value = new Date(value).toLocaleDateString();
-                      }
-                      
-                      // Status badges
-                      if (col.toLowerCase().includes('status')) {
-                        const statusClass = value.toLowerCase().replace(/ /g, '-');
-                        return (
-                          <td key={colIndex}>
-                            <span className={`status-badge ${statusClass}`}>
-                              {value}
-                            </span>
-                          </td>
-                        );
-                      }
-                      
-                      // Rating stars
-                      if (col.toLowerCase().includes('rating')) {
-                        const fullStars = Math.round(value);
-                        const emptyStars = 5 - fullStars;
-                        const stars = '⭐'.repeat(fullStars) + '☆'.repeat(emptyStars);
-                        return <td key={colIndex} className="rating-cell">{stars}</td>;
-                      }
-                      
-                      return <td key={colIndex}>{value}</td>;
-                    })}
+                {reportData.data.length === 0 ? (
+                  <tr>
+                    <td colSpan={reportData.columns.length} style={{ textAlign: 'center', padding: '20px' }}>
+                      No records found
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  reportData.data.map((item, rowIndex) => (
+                    <tr key={rowIndex}>
+                      {reportData.columns.map((col, colIndex) => {
+                        const key = col.toLowerCase().replace(/ /g, '_');
+                        let value = item[key];
+                        if (value === undefined || value === null) value = '';
+                        
+                        if (typeof value === 'number' && (col.toLowerCase().includes('amount') || col.toLowerCase().includes('revenue') || col.toLowerCase().includes('cost') || col.toLowerCase().includes('profit'))) {
+                          value = `Rs. ${value.toLocaleString()}`;
+                        }
+                        if (col.toLowerCase().includes('date') && value) {
+                          value = new Date(value).toLocaleDateString();
+                        }
+                        
+                        if (col.toLowerCase().includes('status')) {
+                          const statusClass = String(value).toLowerCase().replace(/ /g, '-');
+                          return (
+                            <td key={colIndex}>
+                              <span className={`status-badge ${statusClass}`}>{value}</span>
+                            </td>
+                          );
+                        }
+                        return <td key={colIndex}>{value}</td>;
+                      })}
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

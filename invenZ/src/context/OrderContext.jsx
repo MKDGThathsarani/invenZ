@@ -2,11 +2,10 @@
 import React, { createContext, useState, useContext, useCallback, useEffect } from 'react';
 import { orderService } from '../services';
 import { useNotification } from './NotificationContext';
+import { useAuth } from './AuthContext';
 
-// Create Order Context
 const OrderContext = createContext(null);
 
-// Order Provider
 export const OrderProvider = ({ children }) => {
   const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [salesOrders, setSalesOrders] = useState([]);
@@ -15,19 +14,17 @@ export const OrderProvider = ({ children }) => {
   const [orderStats, setOrderStats] = useState(null);
 
   const { success, error: showError } = useNotification();
+  const { isAuthenticated } = useAuth();
 
-  // ============================================
-  // PURCHASE ORDERS
-  // ============================================
-
+  // ============ PURCHASE ORDERS ============
   const loadPurchaseOrders = useCallback(async (params = {}) => {
     try {
       setLoading(true);
       setError(null);
-      const response = await orderService.getPurchaseOrders(params);
-      setPurchaseOrders(response.data || []);
+      const data = await orderService.getPurchaseOrders(params);
+      setPurchaseOrders(data.orders || []);
       setLoading(false);
-      return response.data;
+      return data.orders || [];
     } catch (err) {
       setError(err.message || 'Failed to load purchase orders');
       showError('Failed to load purchase orders');
@@ -41,10 +38,10 @@ export const OrderProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await orderService.createPurchaseOrder(data);
-      setPurchaseOrders(prev => [response.data, ...prev]);
+      setPurchaseOrders(prev => [response.order || response, ...prev]);
       success('Purchase order created successfully!');
       setLoading(false);
-      return response.data;
+      return response.order || response;
     } catch (err) {
       setError(err.message || 'Failed to create purchase order');
       showError('Failed to create purchase order');
@@ -58,12 +55,12 @@ export const OrderProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await orderService.updatePurchaseOrder(id, data);
-      setPurchaseOrders(prev => 
-        prev.map(o => o.id === id ? { ...o, ...response.data } : o)
+      setPurchaseOrders(prev =>
+        prev.map(o => o.id === id ? { ...o, ...response } : o)
       );
       success('Purchase order updated successfully!');
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to update purchase order');
       showError('Failed to update purchase order');
@@ -94,12 +91,12 @@ export const OrderProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await orderService.updatePurchaseOrderStatus(id, status);
-      setPurchaseOrders(prev => 
-        prev.map(o => o.id === id ? { ...o, status: response.data.status } : o)
+      setPurchaseOrders(prev =>
+        prev.map(o => o.id === id ? { ...o, status: response.order?.status || status } : o)
       );
       success(`Order status updated to ${status}`);
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to update order status');
       showError('Failed to update order status');
@@ -108,18 +105,15 @@ export const OrderProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // ============================================
-  // SALES ORDERS
-  // ============================================
-
+  // ============ SALES ORDERS ============
   const loadSalesOrders = useCallback(async (params = {}) => {
     try {
       setLoading(true);
       setError(null);
-      const response = await orderService.getSalesOrders(params);
-      setSalesOrders(response.data || []);
+      const data = await orderService.getSalesOrders(params);
+      setSalesOrders(data.orders || []);
       setLoading(false);
-      return response.data;
+      return data.orders || [];
     } catch (err) {
       setError(err.message || 'Failed to load sales orders');
       showError('Failed to load sales orders');
@@ -133,10 +127,10 @@ export const OrderProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await orderService.createSalesOrder(data);
-      setSalesOrders(prev => [response.data, ...prev]);
+      setSalesOrders(prev => [response.order || response, ...prev]);
       success('Sales order created successfully!');
       setLoading(false);
-      return response.data;
+      return response.order || response;
     } catch (err) {
       setError(err.message || 'Failed to create sales order');
       showError('Failed to create sales order');
@@ -150,12 +144,12 @@ export const OrderProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await orderService.updateSalesOrder(id, data);
-      setSalesOrders(prev => 
-        prev.map(o => o.id === id ? { ...o, ...response.data } : o)
+      setSalesOrders(prev =>
+        prev.map(o => o.id === id ? { ...o, ...response } : o)
       );
       success('Sales order updated successfully!');
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to update sales order');
       showError('Failed to update sales order');
@@ -186,12 +180,12 @@ export const OrderProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await orderService.updateSalesOrderStatus(id, status);
-      setSalesOrders(prev => 
-        prev.map(o => o.id === id ? { ...o, status: response.data.status } : o)
+      setSalesOrders(prev =>
+        prev.map(o => o.id === id ? { ...o, status: response.order?.status || status } : o)
       );
       success(`Order status updated to ${status}`);
       setLoading(false);
-      return response.data;
+      return response;
     } catch (err) {
       setError(err.message || 'Failed to update order status');
       showError('Failed to update order status');
@@ -200,27 +194,26 @@ export const OrderProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // ============================================
-  // ORDER STATISTICS
-  // ============================================
-
+  // ============ ORDER STATISTICS ============
   const loadOrderStats = useCallback(async () => {
     try {
-      const response = await orderService.getOrderStats();
-      setOrderStats(response.data);
-      return response.data;
+      const data = await orderService.getOrderStats();
+      setOrderStats(data);
+      return data;
     } catch (err) {
       console.error('Failed to load order stats:', err);
       return null;
     }
   }, []);
 
-  // Initialize data
+  // Initialize data - only when authenticated
   useEffect(() => {
-    loadPurchaseOrders();
-    loadSalesOrders();
-    loadOrderStats();
-  }, []);
+    if (isAuthenticated) {
+      loadPurchaseOrders();
+      loadSalesOrders();
+      loadOrderStats();
+    }
+  }, [isAuthenticated, loadPurchaseOrders, loadSalesOrders, loadOrderStats]);
 
   const value = {
     purchaseOrders,
@@ -248,7 +241,6 @@ export const OrderProvider = ({ children }) => {
   );
 };
 
-// Custom hook to use order context
 export const useOrder = () => {
   const context = useContext(OrderContext);
   if (!context) {

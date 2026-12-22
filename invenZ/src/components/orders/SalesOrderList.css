@@ -1,196 +1,214 @@
+/* src/components/orders/SalesOrderList.css */
 .sales-order-list {
   background: white;
   border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Reuse same styles as PurchaseOrderList.css */
-.sales-order-list .list-header {
+/* අනිත් styles okkoma PurchaseOrderList.css එකේ තියෙන ඒවම — copy කරන්න */
+.list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
-.sales-order-list .list-header h3 {
+.list-header h3 {
   margin: 0;
-  font-size: 1.1rem;
-  color: #1a1a1a;
+  font-size: 1.25rem;
+  color: #1B5E20;
 }
 
-.sales-order-list .btn-add {
-  padding: 8px 20px;
+.btn-add {
   background: #1B5E20;
   color: white;
   border: none;
+  padding: 10px 20px;
   border-radius: 8px;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: 500;
-  transition: background 0.2s;
+  transition: all 0.2s;
 }
 
-.sales-order-list .btn-add:hover {
-  background: #0D3B12;
+.btn-add:hover {
+  background: #2E7D32;
+  transform: translateY(-1px);
 }
 
-.sales-order-list .list-filters {
+.list-filters {
   display: flex;
   gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
 
-.sales-order-list .search-box {
-  position: relative;
+.search-box {
   flex: 1;
-  min-width: 200px;
+  position: relative;
 }
 
-.sales-order-list .search-box input {
+.search-box input {
   width: 100%;
-  padding: 8px 16px 8px 40px;
-  border: 2px solid #e0e0e0;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   outline: none;
   transition: border-color 0.2s;
 }
 
-.sales-order-list .search-box input:focus {
+.search-box input:focus {
   border-color: #1B5E20;
 }
 
-.sales-order-list .search-icon {
+.search-icon {
   position: absolute;
-  left: 12px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   color: #999;
 }
 
-.sales-order-list .filter-select {
-  padding: 8px 16px;
-  border: 2px solid #e0e0e0;
+.filter-select {
+  padding: 10px 14px;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
-  font-size: 0.9rem;
-  outline: none;
+  font-size: 0.95rem;
   background: white;
-  min-width: 150px;
+  cursor: pointer;
+  outline: none;
+  min-width: 160px;
 }
 
-.sales-order-list .filter-select:focus {
+.filter-select:focus {
   border-color: #1B5E20;
 }
 
-.sales-order-list .orders-table {
+.table-container {
+  overflow-x: auto;
+}
+
+.orders-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
 }
 
-.sales-order-list .orders-table th {
+.orders-table thead {
+  background: #f5f9f5;
+  border-radius: 8px;
+}
+
+.orders-table th {
   text-align: left;
   padding: 12px 16px;
-  background: #f8faf8;
-  font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: #666;
-  border-bottom: 2px solid #e8f0e8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.sales-order-list .orders-table td {
-  padding: 12px 16px;
+.orders-table td {
+  padding: 14px 16px;
   border-bottom: 1px solid #f0f0f0;
+  font-size: 0.95rem;
 }
 
-.sales-order-list .orders-table tr:hover {
-  background: #f8faf8;
+.orders-table tbody tr:hover {
+  background: #fafafa;
 }
 
-.sales-order-list .order-number {
-  font-weight: 600;
+.order-number {
+  font-weight: 700;
+  color: #1B5E20;
+  font-family: 'Courier New', monospace;
+}
+
+.total-amount {
+  font-weight: 700;
   color: #1B5E20;
 }
 
-.sales-order-list .total-amount {
-  font-weight: 600;
-}
-
-.sales-order-list .status-badge {
+.status-badge {
+  display: inline-block;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
   font-weight: 600;
   text-transform: capitalize;
 }
 
-.sales-order-list .status-badge.warning { background: #FFF3E0; color: #E65100; }
-.sales-order-list .status-badge.info { background: #E3F2FD; color: #0D47A1; }
-.sales-order-list .status-badge.primary { background: #E8F5E9; color: #1B5E20; }
-.sales-order-list .status-badge.success { background: #E8F5E9; color: #2E7D32; }
-.sales-order-list .status-badge.danger { background: #FFEBEE; color: #C62828; }
-.sales-order-list .status-badge.default { background: #f0f0f0; color: #666; }
-
-.sales-order-list .action-buttons {
-  display: flex;
-  gap: 4px;
+.status-badge.success {
+  background: #e8f5e9;
+  color: #2E7D32;
 }
 
-.sales-order-list .action-buttons button {
-  width: 30px;
-  height: 30px;
+.status-badge.warning {
+  background: #fff3e0;
+  color: #F57C00;
+}
+
+.status-badge.info {
+  background: #e3f2fd;
+  color: #1976D2;
+}
+
+.status-badge.danger {
+  background: #ffebee;
+  color: #C62828;
+}
+
+.status-badge.primary {
+  background: #e8eaf6;
+  color: #3F51B5;
+}
+
+.status-badge.default {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.action-buttons button {
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.sales-order-list .btn-view {
-  background: #E3F2FD;
-  color: #0D47A1;
+.btn-view {
+  background: #e3f2fd;
 }
-.sales-order-list .btn-view:hover { background: #BBDEFB; }
 
-.sales-order-list .btn-edit {
-  background: #FFF3E0;
-  color: #E65100;
+.btn-edit {
+  background: #fff3e0;
 }
-.sales-order-list .btn-edit:hover { background: #FFE0B2; }
 
-.sales-order-list .btn-delete {
-  background: #FFEBEE;
-  color: #C62828;
+.btn-delete {
+  background: #ffebee;
 }
-.sales-order-list .btn-delete:hover { background: #FFCDD2; }
 
-.sales-order-list .empty-state {
+.action-buttons button:hover {
+  transform: scale(1.1);
+}
+
+.empty-state {
   text-align: center;
   padding: 40px 20px;
   color: #999;
 }
 
-@media (max-width: 768px) {
-  .sales-order-list {
-    padding: 16px;
-  }
-  
-  .sales-order-list .list-filters {
-    flex-direction: column;
-  }
-  
-  .sales-order-list .search-box {
-    min-width: auto;
-  }
-  
-  .sales-order-list .orders-table {
-    font-size: 0.8rem;
-  }
-  
-  .sales-order-list .orders-table th,
-  .sales-order-list .orders-table td {
-    padding: 8px 10px;
-  }
+.empty-state p {
+  font-size: 1rem;
+  margin: 0;
 }
