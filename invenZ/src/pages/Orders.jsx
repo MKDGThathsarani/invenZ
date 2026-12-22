@@ -1,164 +1,122 @@
-// src/pages/Login.jsx - WITH FIREBASE AUTHENTICATION
+// src/pages/Orders.jsx
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { useOrder } from '../context/OrderContext';
 import { useNotification } from '../context/NotificationContext';
-import './Login.css';
+import { PurchaseOrderList, SalesOrderList } from '../components/orders';
+import './Orders.css';
 
-const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [showDemoUsers, setShowDemoUsers] = useState(false);
-  const { login, currentUser } = useAuth();
-  const { error: showError, success } = useNotification();
+const Orders = () => {
   const navigate = useNavigate();
+  const { success, error } = useNotification();
+  const [activeTab, setActiveTab] = useState('purchase');
 
-  // Redirect if already logged in
+  const {
+    purchaseOrders = [],
+    salesOrders = [],
+    loadPurchaseOrders,
+    loadSalesOrders,
+    deletePurchaseOrder,
+    deleteSalesOrder,
+  } = useOrder();
+
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    if (currentUser) {
-      navigate('/');
-    }
-  }, [currentUser, navigate]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email || !password) {
-      showError('Please fill in all fields');
-      return;
-    }
-    
-    try {
+    const loadData = async () => {
       setLoading(true);
-      const response = await login(email, password);
-      success(response.message || 'Login successful!');
-      navigate('/');
+      try {
+        await Promise.all([loadPurchaseOrders(), loadSalesOrders()]);
+      } catch (err) {
+        error('Failed to load orders');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, [loadPurchaseOrders, loadSalesOrders, error]);
+
+  const handleDeletePurchase = async (order) => {
+    if (!window.confirm(`Delete purchase order ${order.order_number || order.orderNumber}?`)) return;
+    try {
+      await deletePurchaseOrder(order.id);
+      success('Purchase order deleted!');
     } catch (err) {
-      showError(err.message || 'Login failed. Please check your credentials.');
-    } finally {
-      setLoading(false);
+      error('Failed to delete order');
     }
   };
 
-  // Demo users (these should be created in Firebase first)
-  const demoUsers = [
-    {
-      id: '1',
-      name: 'Admin User',
-      email: 'admin@invenz.com',
-      password: 'Admin@123',
-      role: 'Admin'
-    },
-    {
-      id: '2',
-      name: 'Manager User',
-      email: 'manager@invenz.com',
-      password: 'Manager@123',
-      role: 'Manager'
-    },
-    {
-      id: '3',
-      name: 'Staff User',
-      email: 'staff@invenz.com',
-      password: 'Staff@123',
-      role: 'Staff'
+  const handleDeleteSales = async (order) => {
+    if (!window.confirm(`Delete sales order ${order.order_number || order.orderNumber}?`)) return;
+    try {
+      await deleteSalesOrder(order.id);
+      success('Sales order deleted!');
+    } catch (err) {
+      error('Failed to delete order');
     }
-  ];
-
-  const fillCredentials = (userEmail, userPassword) => {
-    setEmail(userEmail);
-    setPassword(userPassword);
   };
+
+  if (loading) {
+    return (
+      <div className="loader-container">
+        <div className="loader-spinner"></div>
+        <p>Loading orders...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="login-page">
-      <div className="card">
-        <div className="brand">
-          <span className="brand-icon">🌿</span>
-          <h1>Inven<span>Z</span></h1>
-          <p>Smart Inventory Management</p>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email Address</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-              disabled={loading}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-              disabled={loading}
-            />
-          </div>
-
-          <div className="form-options">
-            <Link to="/forgot-password" className="forgot-link">
-              Forgot Password?
-            </Link>
-          </div>
-
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
-
-        {/* Demo Users - Quick Login */}
-        <div className="demo-users">
-          <button 
-            type="button"
-            className="demo-toggle"
-            onClick={() => setShowDemoUsers(!showDemoUsers)}
-          >
-            {showDemoUsers ? 'Hide Demo Users' : 'Show Demo Users'}
-          </button>
-          
-          {showDemoUsers && (
-            <div className="demo-users-list">
-              {demoUsers.map((user) => (
-                <div 
-                  key={user.id}
-                  className="demo-user-item"
-                  onClick={() => fillCredentials(user.email, user.password)}
-                >
-                  <img 
-                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1B5E20&color=fff&bold=true&size=40`} 
-                    alt={user.name} 
-                  />
-                  <div className="user-info">
-                    <span className="user-name">{user.name}</span>
-                    <span className="user-email">{user.email}</span>
-                    <span className={`user-role ${user.role.toLowerCase()}`}>
-                      {user.role}
-                    </span>
-                  </div>
-                  <span className="user-badge">Click to Login</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="footer-links">
-          <p>
-            Don't have an account? <Link to="/register">Register</Link>
-          </p>
+    <div className="orders-page">
+      <div className="page-header">
+        <div>
+          <h1>🛒 Orders</h1>
+          <p>Manage your purchase and sales orders</p>
         </div>
       </div>
+
+      {/* Tabs */}
+      <div className="orders-tabs">
+        <button
+          className={`tab-btn ${activeTab === 'purchase' ? 'active' : ''}`}
+          onClick={() => setActiveTab('purchase')}
+        >
+          📦 Purchase Orders
+          <span className="tab-count">{purchaseOrders?.length || 0}</span>
+        </button>
+        <button
+          className={`tab-btn ${activeTab === 'sales' ? 'active' : ''}`}
+          onClick={() => setActiveTab('sales')}
+        >
+          💰 Sales Orders
+          <span className="tab-count">{salesOrders?.length || 0}</span>
+        </button>
+      </div>
+
+      {/* Purchase Orders Tab */}
+      {activeTab === 'purchase' && (
+        <div className="orders-section">
+          <PurchaseOrderList
+            orders={purchaseOrders || []}
+            onDelete={handleDeletePurchase}
+            onView={(order) => navigate(`/orders/purchase/${order.id}`)}
+            onEdit={(order) => navigate(`/orders/purchase/edit/${order.id}`)}
+          />
+        </div>
+      )}
+
+      {/* Sales Orders Tab */}
+      {activeTab === 'sales' && (
+        <div className="orders-section">
+          <SalesOrderList
+            orders={salesOrders || []}
+            onDelete={handleDeleteSales}
+            onView={(order) => navigate(`/orders/sales/${order.id}`)}
+            onEdit={(order) => navigate(`/orders/sales/edit/${order.id}`)}
+          />
+        </div>
+      )}
     </div>
   );
 };
 
-export default Login;
+export default Orders;

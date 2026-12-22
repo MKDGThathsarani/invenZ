@@ -1,57 +1,57 @@
+/* src/components/orders/PurchaseOrderList.css */
 .purchase-order-list {
   background: white;
   border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .list-header h3 {
   margin: 0;
-  font-size: 1.1rem;
-  color: #1a1a1a;
+  font-size: 1.25rem;
+  color: #1B5E20;
 }
 
 .btn-add {
-  padding: 8px 20px;
   background: #1B5E20;
   color: white;
   border: none;
+  padding: 10px 20px;
   border-radius: 8px;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: 500;
-  transition: background 0.2s;
+  transition: all 0.2s;
 }
 
 .btn-add:hover {
-  background: #0D3B12;
+  background: #2E7D32;
+  transform: translateY(-1px);
 }
 
 .list-filters {
   display: flex;
   gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
 
 .search-box {
-  position: relative;
   flex: 1;
-  min-width: 200px;
+  position: relative;
 }
 
 .search-box input {
   width: 100%;
-  padding: 8px 16px 8px 40px;
-  border: 2px solid #e0e0e0;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   outline: none;
   transition: border-color 0.2s;
 }
@@ -62,108 +62,144 @@
 
 .search-icon {
   position: absolute;
-  left: 12px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   color: #999;
 }
 
 .filter-select {
-  padding: 8px 16px;
-  border: 2px solid #e0e0e0;
+  padding: 10px 14px;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
-  font-size: 0.9rem;
-  outline: none;
+  font-size: 0.95rem;
   background: white;
-  min-width: 150px;
+  cursor: pointer;
+  outline: none;
+  min-width: 160px;
 }
 
 .filter-select:focus {
   border-color: #1B5E20;
 }
 
+.table-container {
+  overflow-x: auto;
+}
+
 .orders-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+}
+
+.orders-table thead {
+  background: #f5f9f5;
+  border-radius: 8px;
 }
 
 .orders-table th {
   text-align: left;
   padding: 12px 16px;
-  background: #f8faf8;
-  font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: #666;
-  border-bottom: 2px solid #e8f0e8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .orders-table td {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid #f0f0f0;
+  font-size: 0.95rem;
 }
 
-.orders-table tr:hover {
-  background: #f8faf8;
+.orders-table tbody tr:hover {
+  background: #fafafa;
 }
 
 .order-number {
-  font-weight: 600;
+  font-weight: 700;
   color: #1B5E20;
+  font-family: 'Courier New', monospace;
 }
 
 .total-amount {
-  font-weight: 600;
+  font-weight: 700;
+  color: #1B5E20;
 }
 
 .status-badge {
+  display: inline-block;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
   font-weight: 600;
   text-transform: capitalize;
 }
 
-.status-badge.warning { background: #FFF3E0; color: #E65100; }
-.status-badge.info { background: #E3F2FD; color: #0D47A1; }
-.status-badge.primary { background: #E8F5E9; color: #1B5E20; }
-.status-badge.success { background: #E8F5E9; color: #2E7D32; }
-.status-badge.danger { background: #FFEBEE; color: #C62828; }
-.status-badge.default { background: #f0f0f0; color: #666; }
+.status-badge.success {
+  background: #e8f5e9;
+  color: #2E7D32;
+}
+
+.status-badge.warning {
+  background: #fff3e0;
+  color: #F57C00;
+}
+
+.status-badge.info {
+  background: #e3f2fd;
+  color: #1976D2;
+}
+
+.status-badge.danger {
+  background: #ffebee;
+  color: #C62828;
+}
+
+.status-badge.primary {
+  background: #e8eaf6;
+  color: #3F51B5;
+}
+
+.status-badge.default {
+  background: #f0f0f0;
+  color: #666;
+}
 
 .action-buttons {
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 
 .action-buttons button {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-view {
-  background: #E3F2FD;
-  color: #0D47A1;
+  background: #e3f2fd;
 }
-.btn-view:hover { background: #BBDEFB; }
 
 .btn-edit {
-  background: #FFF3E0;
-  color: #E65100;
+  background: #fff3e0;
 }
-.btn-edit:hover { background: #FFE0B2; }
 
 .btn-delete {
-  background: #FFEBEE;
-  color: #C62828;
+  background: #ffebee;
 }
-.btn-delete:hover { background: #FFCDD2; }
+
+.action-buttons button:hover {
+  transform: scale(1.1);
+}
 
 .empty-state {
   text-align: center;
@@ -171,31 +207,7 @@
   color: #999;
 }
 
-@media (max-width: 768px) {
-  .purchase-order-list {
-    padding: 16px;
-  }
-  
-  .list-filters {
-    flex-direction: column;
-  }
-  
-  .search-box {
-    min-width: auto;
-  }
-  
-  .orders-table {
-    font-size: 0.8rem;
-  }
-  
-  .orders-table th,
-  .orders-table td {
-    padding: 8px 10px;
-  }
-  
-  .action-buttons button {
-    width: 26px;
-    height: 26px;
-    font-size: 0.7rem;
-  }
+.empty-state p {
+  font-size: 1rem;
+  margin: 0;
 }
