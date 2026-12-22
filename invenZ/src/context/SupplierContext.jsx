@@ -14,18 +14,17 @@ export const SupplierProvider = ({ children }) => {
   const [topRated, setTopRated] = useState([]);
 
   const { success, error: showError } = useNotification();
-  const { isAuthenticated } = useAuth(); // ✅ Login වෙලාද බලන්න
+  const { isAuthenticated } = useAuth();
 
-  // Load all suppliers
   const loadSuppliers = useCallback(async (params = {}) => {
     try {
       setLoading(true);
       setError(null);
-      const suppliers = await supplierService.getSuppliers(params);
-      setSuppliers(suppliers || []);
-      setTotalCount(suppliers?.length || 0);
+      const data = await supplierService.getSuppliers(params);
+      setSuppliers(data || []);
+      setTotalCount(data?.length || 0);
       setLoading(false);
-      return suppliers;
+      return data;
     } catch (err) {
       setError(err.message || 'Failed to load suppliers');
       showError('Failed to load suppliers');
@@ -34,7 +33,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, [showError]);
 
-  // Get supplier by ID
   const getSupplier = useCallback(async (id) => {
     try {
       setLoading(true);
@@ -49,7 +47,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, []);
 
-  // Create supplier
   const createSupplier = useCallback(async (data) => {
     try {
       setLoading(true);
@@ -68,7 +65,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // Update supplier
   const updateSupplier = useCallback(async (id, data) => {
     try {
       setLoading(true);
@@ -88,7 +84,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // Delete supplier
   const deleteSupplier = useCallback(async (id) => {
     try {
       setLoading(true);
@@ -107,7 +102,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // Load top rated suppliers
   const loadTopRated = useCallback(async () => {
     try {
       const topRatedList = await supplierService.getTopRatedSuppliers();
@@ -119,7 +113,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, []);
 
-  // Search suppliers
   const searchSuppliers = useCallback(async (query) => {
     try {
       setLoading(true);
@@ -133,7 +126,6 @@ export const SupplierProvider = ({ children }) => {
     }
   }, []);
 
-  // ✅ Initialize data - ONLY when authenticated
   useEffect(() => {
     if (isAuthenticated) {
       loadSuppliers();
