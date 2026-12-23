@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
-import './PurchaseOrderForm.css';
+// src/components/orders/SalesOrderForm.jsx
+import React, { useState, useEffect } from 'react';
+import './SalesOrderForm.css';
 
-const PurchaseOrderForm = ({ 
+const SalesOrderForm = ({ 
   initialData = null, 
   onSubmit, 
   onCancel,
-  suppliers = [],
   products = []
 }) => {
   const [formData, setFormData] = useState({
-    supplierId: initialData?.supplierId || '',
+    customerName: initialData?.customerName || '',
+    customerEmail: initialData?.customerEmail || '',
+    customerPhone: initialData?.customerPhone || '',
     orderDate: initialData?.orderDate || new Date().toISOString().split('T')[0],
-    expectedDelivery: initialData?.expectedDelivery || '',
     items: initialData?.items || [{ productId: '', quantity: 1, unitPrice: 0 }],
     notes: initialData?.notes || '',
     status: initialData?.status || 'pending'
@@ -27,12 +28,24 @@ const PurchaseOrderForm = ({
   const handleItemChange = (index, field, value) => {
     const updatedItems = [...formData.items];
     updatedItems[index][field] = value;
-    
+
     // Auto-calculate total
     if (field === 'quantity' || field === 'unitPrice') {
       updatedItems[index].total = (updatedItems[index].quantity || 0) * (updatedItems[index].unitPrice || 0);
     }
-    
+
+    setFormData(prev => ({ ...prev, items: updatedItems }));
+  };
+
+  // ✅ Auto-fill unit price when product is selected
+  const handleProductChange = (index, productId) => {
+    const product = products.find(p => p.id === parseInt(productId));
+    const updatedItems = [...formData.items];
+    updatedItems[index].productId = productId;
+    if (product) {
+      updatedItems[index].unitPrice = parseFloat(product.sellingPrice || product.selling_price) || 0;
+    }
+    updatedItems[index].total = (updatedItems[index].quantity || 0) * (updatedItems[index].unitPrice || 0);
     setFormData(prev => ({ ...prev, items: updatedItems }));
   };
 
@@ -55,7 +68,7 @@ const PurchaseOrderForm = ({
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.supplierId) newErrors.supplierId = 'Supplier is required';
+    if (!formData.customerName) newErrors.customerName = 'Customer name is required';
     if (!formData.orderDate) newErrors.orderDate = 'Order date is required';
     formData.items.forEach((item, index) => {
       if (!item.productId) newErrors[`item_${index}_product`] = 'Product is required';
@@ -76,24 +89,44 @@ const PurchaseOrderForm = ({
   };
 
   return (
-    <form className="purchase-order-form" onSubmit={handleSubmit}>
-      <h3>{initialData ? 'Edit Purchase Order' : 'New Purchase Order'}</h3>
+    <form className="sales-order-form" onSubmit={handleSubmit}>
+      <h3>{initialData ? 'Edit Sales Order' : 'New Sales Order'}</h3>
 
+      {/* Customer Details */}
       <div className="form-grid">
         <div className="form-group">
-          <label>Supplier *</label>
-          <select
-            name="supplierId"
-            value={formData.supplierId}
+          <label>Customer Name *</label>
+          <input
+            type="text"
+            name="customerName"
+            value={formData.customerName}
             onChange={handleChange}
-            className={errors.supplierId ? 'error' : ''}
-          >
-            <option value="">Select Supplier</option>
-            {suppliers.map(supplier => (
-              <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
-            ))}
-          </select>
-          {errors.supplierId && <span className="error-text">{errors.supplierId}</span>}
+            placeholder="Enter customer name"
+            className={errors.customerName ? 'error' : ''}
+          />
+          {errors.customerName && <span className="error-text">{errors.customerName}</span>}
+        </div>
+
+        <div className="form-group">
+          <label>Customer Email</label>
+          <input
+            type="email"
+            name="customerEmail"
+            value={formData.customerEmail}
+            onChange={handleChange}
+            placeholder="customer@email.com"
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Customer Phone</label>
+          <input
+            type="tel"
+            name="customerPhone"
+            value={formData.customerPhone}
+            onChange={handleChange}
+            placeholder="0771234567"
+          />
         </div>
 
         <div className="form-group">
@@ -109,16 +142,6 @@ const PurchaseOrderForm = ({
         </div>
 
         <div className="form-group">
-          <label>Expected Delivery</label>
-          <input
-            type="date"
-            name="expectedDelivery"
-            value={formData.expectedDelivery}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
           <label>Status</label>
           <select
             name="status"
@@ -126,14 +149,13 @@ const PurchaseOrderForm = ({
             onChange={handleChange}
           >
             <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="shipped">Shipped</option>
-            <option value="received">Received</option>
+            <option value="completed">Completed</option>
             <option value="cancelled">Cancelled</option>
           </select>
         </div>
       </div>
 
+      {/* Order Items */}
       <div className="items-section">
         <div className="items-header">
           <h4>Order Items</h4>
@@ -147,12 +169,14 @@ const PurchaseOrderForm = ({
                 <label>Product *</label>
                 <select
                   value={item.productId}
-                  onChange={(e) => handleItemChange(index, 'productId', e.target.value)}
+                  onChange={(e) => handleProductChange(index, e.target.value)}
                   className={errors[`item_${index}_product`] ? 'error' : ''}
                 >
                   <option value="">Select Product</option>
                   {products.map(product => (
-                    <option key={product.id} value={product.id}>{product.name}</option>
+                    <option key={product.id} value={product.id}>
+                      {product.name} (Stock: {product.currentStock})
+                    </option>
                   ))}
                 </select>
                 {errors[`item_${index}_product`] && <span className="error-text">{errors[`item_${index}_product`]}</span>}
@@ -186,8 +210,8 @@ const PurchaseOrderForm = ({
                 <span>Rs. {(item.total || 0).toLocaleString()}</span>
               </div>
 
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="btn-remove-item"
                 onClick={() => removeItem(index)}
                 disabled={formData.items.length <= 1}
@@ -204,6 +228,7 @@ const PurchaseOrderForm = ({
         </div>
       </div>
 
+      {/* Notes */}
       <div className="form-group">
         <label>Notes</label>
         <textarea
@@ -225,4 +250,4 @@ const PurchaseOrderForm = ({
   );
 };
 
-export default PurchaseOrderForm;
+export default SalesOrderForm;
