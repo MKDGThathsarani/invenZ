@@ -16,7 +16,7 @@ const SalesOrders = () => {
     createSalesOrder,
     deleteSalesOrder
   } = useOrder();
-  const { products = [] } = useProduct();
+  const { products = [], loadProducts } = useProduct();  // ✅ loadProducts
   const { success, error } = useNotification();
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -25,7 +25,10 @@ const SalesOrders = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        await loadSalesOrders();
+        await Promise.all([
+          loadSalesOrders(),
+          loadProducts(),  // ✅ Products load
+        ]);
       } catch (err) {
         console.error('Load sales orders error:', err);
       } finally {
@@ -33,7 +36,7 @@ const SalesOrders = () => {
       }
     };
     loadData();
-  }, [loadSalesOrders]);
+  }, [loadSalesOrders, loadProducts]);
 
   const handleCreate = async (formData) => {
     try {
@@ -51,7 +54,7 @@ const SalesOrders = () => {
       };
 
       await createSalesOrder(orderData);
-      success('Sales order created successfully!');
+      // ✅ OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
       setShowForm(false);
     } catch (err) {
       error(err.message || 'Failed to create sales order');
@@ -59,10 +62,9 @@ const SalesOrders = () => {
   };
 
   const handleDelete = async (order) => {
-    if (!window.confirm(`Delete order ${order.order_number || order.orderNumber}?`)) return;
+    if (!window.confirm(`Delete sales order ${order.order_number || order.orderNumber}?`)) return;
     try {
       await deleteSalesOrder(order.id);
-      success('Order deleted!');
     } catch (err) {
       error('Failed to delete order');
     }
@@ -93,7 +95,7 @@ const SalesOrders = () => {
         <div className="form-modal-overlay">
           <div className="form-modal">
             <SalesOrderForm
-              products={products}
+              products={products || []}
               onSubmit={handleCreate}
               onCancel={() => setShowForm(false)}
             />
