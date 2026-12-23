@@ -14,7 +14,7 @@ export const ProductProvider = ({ children }) => {
   const [totalCount, setTotalCount] = useState(0);
 
   const { success, error: showError } = useNotification();
-  const { isAuthenticated } = useAuth(); // ✅ Login වෙලාද බලන්න
+  const { isAuthenticated } = useAuth();
 
   const loadProducts = useCallback(async (params = {}) => {
     try {
@@ -44,6 +44,22 @@ export const ProductProvider = ({ children }) => {
     }
   }, []);
 
+  // ✅ GET PRODUCT BY ID
+  const getProduct = useCallback(async (id) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const product = await productService.getProductById(id);
+      setLoading(false);
+      return product;
+    } catch (err) {
+      console.error('Get product error:', err);
+      setError(err.message || 'Failed to get product');
+      setLoading(false);
+      throw err;
+    }
+  }, []);
+
   // ✅ CREATE PRODUCT
   const createProduct = useCallback(async (data) => {
     try {
@@ -62,6 +78,30 @@ export const ProductProvider = ({ children }) => {
       console.error('❌ Create error:', err);
       setError(err.message || 'Failed to create product');
       showError('Failed to create product');
+      setLoading(false);
+      throw err;
+    }
+  }, [success, showError]);
+
+  // ✅ UPDATE PRODUCT
+  const updateProduct = useCallback(async (id, data) => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await productService.updateProduct(id, data);
+
+      setProducts(prev =>
+        prev.map(p => p.id === parseInt(id) ? { ...p, ...response } : p)
+      );
+
+      success('Product updated successfully!');
+      setLoading(false);
+      return response;
+    } catch (err) {
+      console.error('❌ Update error:', err);
+      setError(err.message || 'Failed to update product');
+      showError('Failed to update product');
       setLoading(false);
       throw err;
     }
@@ -87,7 +127,7 @@ export const ProductProvider = ({ children }) => {
     }
   }, [success, showError]);
 
-  // ✅ Initial load - ONLY when authenticated
+  // ✅ Initial load - only when authenticated
   useEffect(() => {
     if (isAuthenticated) {
       loadProducts();
@@ -103,7 +143,9 @@ export const ProductProvider = ({ children }) => {
     totalCount,
     loadProducts,
     loadCategories,
+    getProduct,       // ✅ ADDED
     createProduct,
+    updateProduct,    // ✅ ADDED
     deleteProduct
   };
 

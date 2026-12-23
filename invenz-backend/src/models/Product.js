@@ -1,100 +1,174 @@
-// src/models/Product.js
+// invenz-backend/src/models/Product.js
 const { pool } = require('../config/database');
 
 class Product {
+  // ✅ CREATE - undefined → null fix
   static async create(productData) {
     const {
-      name, sku, category, supplier, description,
-      purchasePrice, sellingPrice, currentStock,
-      minStock, maxStock, unit, createdBy
+      name,
+      sku,
+      category,
+      supplier,
+      supplier_id,
+      description,
+      purchase_price,
+      selling_price,
+      current_stock,
+      min_stock,
+      max_stock,
+      unit,
+      status,
+      createdBy
     } = productData;
 
     const [result] = await pool.execute(
       `INSERT INTO products 
-       (name, sku, category, supplier, description, 
-        purchase_price, selling_price, current_stock, 
-        min_stock, max_stock, unit, created_by) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [name, sku, category, supplier, description,
-       purchasePrice, sellingPrice, currentStock,
-       minStock, maxStock, unit, createdBy]
+       (name, sku, category, supplier, supplier_id, description, 
+        purchase_price, selling_price, current_stock, min_stock, max_stock, 
+        unit, status, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name ?? null,
+        sku ?? null,
+        category ?? null,
+        supplier ?? null,
+        supplier_id ?? null,           // ✅ undefined → null
+        description ?? null,
+        purchase_price ?? 0,
+        selling_price ?? 0,
+        current_stock ?? 0,
+        min_stock ?? 5,
+        max_stock ?? 100,
+        unit ?? 'pcs',
+        status ?? 'active',
+        createdBy ?? null
+      ]
     );
 
-    return this.findById(result.insertId);
+    return {
+      id: result.insertId,
+      name,
+      sku,
+      category,
+      supplier,
+      supplier_id,
+      description,
+      purchase_price,
+      selling_price,
+      current_stock,
+      min_stock,
+      max_stock,
+      unit,
+      status,
+      created_by: createdBy
+    };
   }
 
-  static async findById(id) {
-    const [rows] = await pool.execute(
-      `SELECT * FROM products WHERE id = ?`,
-      [id]
-    );
-    return rows[0] || null;
-  }
-
-  static async findAll(filters = {}) {
-    let sql = `SELECT * FROM products WHERE 1=1`;
+  // ✅ GET ALL (with filters)
+  static async findAll({ category, search, status } = {}) {
+    let sql = 'SELECT * FROM products WHERE 1=1';
     const params = [];
 
-    if (filters.category) {
+    if (category) {
       sql += ' AND category = ?';
-      params.push(filters.category);
+      params.push(category);
     }
-
-    if (filters.search) {
-      sql += ' AND (name LIKE ? OR sku LIKE ?)';
-      params.push(`%${filters.search}%`, `%${filters.search}%`);
+    if (status) {
+      sql += ' AND status = ?';
+      params.push(status);
     }
-
+    if (search) {
+      sql += ' AND (name LIKE ? OR sku LIKE ? OR description LIKE ?)';
+      const like = `%${search}%`;
+      params.push(like, like, like);
+    }
     sql += ' ORDER BY created_at DESC';
 
     const [rows] = await pool.execute(sql, params);
     return rows;
   }
 
+  // ✅ GET BY ID
+  static async findById(id) {
+    const [rows] = await pool.execute(
+      'SELECT * FROM products WHERE id = ?',
+      [id]
+    );
+    return rows[0] || null;
+  }
+
+  // ✅ UPDATE - undefined → null fix
   static async update(id, productData) {
     const {
-      name, sku, category, supplier, description,
-      purchasePrice, sellingPrice, currentStock,
-      minStock, maxStock, unit
+      name,
+      sku,
+      category,
+      supplier,
+      supplier_id,
+      description,
+      purchase_price,
+      selling_price,
+      current_stock,
+      min_stock,
+      max_stock,
+      unit,
+      status
     } = productData;
 
     await pool.execute(
       `UPDATE products SET 
-       name = ?, sku = ?, category = ?, supplier = ?, 
-       description = ?, purchase_price = ?, selling_price = ?,
-       current_stock = ?, min_stock = ?, max_stock = ?, unit = ?
+        name = ?, sku = ?, category = ?, supplier = ?, supplier_id = ?,
+        description = ?, purchase_price = ?, selling_price = ?,
+        current_stock = ?, min_stock = ?, max_stock = ?,
+        unit = ?, status = ?
        WHERE id = ?`,
-      [name, sku, category, supplier, description,
-       purchasePrice, sellingPrice, currentStock,
-       minStock, maxStock, unit, id]
+      [
+        name ?? null,
+        sku ?? null,
+        category ?? null,
+        supplier ?? null,
+        supplier_id ?? null,
+        description ?? null,
+        purchase_price ?? 0,
+        selling_price ?? 0,
+        current_stock ?? 0,
+        min_stock ?? 5,
+        max_stock ?? 100,
+        unit ?? 'pcs',
+        status ?? 'active',
+        id
+      ]
     );
 
     return this.findById(id);
   }
 
+  // ✅ DELETE
   static async delete(id) {
     await pool.execute('DELETE FROM products WHERE id = ?', [id]);
-    return true;
   }
 
-  static async updateStock(id, newStock) {
+  // ✅ UPDATE STOCK (simple)
+  static async updateStock(id, stock) {
     await pool.execute(
       'UPDATE products SET current_stock = ? WHERE id = ?',
-      [newStock, id]
+      [stock ?? 0, id]
     );
     return this.findById(id);
   }
 
+  // ✅ GET LOW STOCK
   static async getLowStock() {
     const [rows] = await pool.execute(
-      'SELECT * FROM products WHERE current_stock <= min_stock'
+      'SELECT * FROM products WHERE current_stock <= min_stock AND current_stock > 0 AND status = "active" ORDER BY current_stock ASC'
     );
     return rows;
   }
 
+  // ✅ GET OUT OF STOCK
   static async getOutOfStock() {
     const [rows] = await pool.execute(
-      'SELECT * FROM products WHERE current_stock <= 0'
+      'SELECT * FROM products WHERE current_stock = 0 AND status = "active" ORDER BY name ASC'
     );
     return rows;
   }
