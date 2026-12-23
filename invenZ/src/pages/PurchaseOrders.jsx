@@ -17,20 +17,21 @@ const PurchaseOrders = () => {
     createPurchaseOrder,
     deletePurchaseOrder
   } = useOrder();
-  const { suppliers = [], loadSuppliers } = useSupplier();  // ✅ loadSuppliers
-  const { products = [], loadProducts } = useProduct();    // ✅ loadProducts
+  const { suppliers = [], loadSuppliers } = useSupplier();
+  const { products = [], loadProducts } = useProduct();
   const { success, error } = useNotification();
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
+  // ✅ Load data when component mounts
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
       try {
         await Promise.all([
           loadPurchaseOrders(),
-          loadSuppliers(),  // ✅ Suppliers load
-          loadProducts(),   // ✅ Products load
+          loadSuppliers(),
+          loadProducts(),
         ]);
       } catch (err) {
         console.error('Load data error:', err);
@@ -40,6 +41,12 @@ const PurchaseOrders = () => {
     };
     loadData();
   }, [loadPurchaseOrders, loadSuppliers, loadProducts]);
+
+  // ✅ Debug: suppliers array එකේ data තියෙනවද බලන්න
+  useEffect(() => {
+    console.log('PurchaseOrders - suppliers:', suppliers?.length || 0, suppliers);
+    console.log('PurchaseOrders - products:', products?.length || 0);
+  }, [suppliers, products]);
 
   const handleCreate = async (formData) => {
     try {
@@ -56,7 +63,7 @@ const PurchaseOrders = () => {
       };
 
       await createPurchaseOrder(orderData);
-      success('Purchase order created successfully!');
+      // ✅ Duplicate notification fix: OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
       setShowForm(false);
     } catch (err) {
       error(err.message || 'Failed to create purchase order');
@@ -67,7 +74,6 @@ const PurchaseOrders = () => {
     if (!window.confirm(`Delete purchase order ${order.order_number || order.orderNumber}?`)) return;
     try {
       await deletePurchaseOrder(order.id);
-      success('Order deleted!');
     } catch (err) {
       error('Failed to delete order');
     }
@@ -98,8 +104,8 @@ const PurchaseOrders = () => {
         <div className="form-modal-overlay">
           <div className="form-modal">
             <PurchaseOrderForm
-              suppliers={suppliers}
-              products={products}
+              suppliers={suppliers || []}
+              products={products || []}
               onSubmit={handleCreate}
               onCancel={() => setShowForm(false)}
             />

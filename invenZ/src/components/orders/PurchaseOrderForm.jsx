@@ -1,13 +1,48 @@
-import React, { useState } from 'react';
+// src/components/orders/PurchaseOrderForm.jsx
+import React, { useState, useEffect } from 'react';
+import { supplierService } from '../../services';
+import { productService } from '../../services';
 import './PurchaseOrderForm.css';
 
 const PurchaseOrderForm = ({ 
   initialData = null, 
   onSubmit, 
   onCancel,
-  suppliers = [],
-  products = []
+  suppliers: suppliersProp = [],
+  products: productsProp = []
 }) => {
+  // ✅ Fallback: if props are empty, load directly from service
+  const [suppliers, setSuppliers] = useState(suppliersProp);
+  const [products, setProducts] = useState(productsProp);
+
+  useEffect(() => {
+    // If suppliers prop has data, use it
+    if (suppliersProp && suppliersProp.length > 0) {
+      setSuppliers(suppliersProp);
+    } else {
+      // Fallback: load directly
+      supplierService.getSuppliers().then(data => {
+        console.log('Fallback suppliers loaded:', data?.length || 0);
+        setSuppliers(data || []);
+      }).catch(err => {
+        console.error('Fallback suppliers error:', err);
+      });
+    }
+  }, [suppliersProp]);
+
+  useEffect(() => {
+    if (productsProp && productsProp.length > 0) {
+      setProducts(productsProp);
+    } else {
+      productService.getProducts().then(data => {
+        console.log('Fallback products loaded:', data?.length || 0);
+        setProducts(data || []);
+      }).catch(err => {
+        console.error('Fallback products error:', err);
+      });
+    }
+  }, [productsProp]);
+
   const [formData, setFormData] = useState({
     supplierId: initialData?.supplierId || '',
     orderDate: initialData?.orderDate || new Date().toISOString().split('T')[0],
@@ -28,7 +63,6 @@ const PurchaseOrderForm = ({
     const updatedItems = [...formData.items];
     updatedItems[index][field] = value;
     
-    // Auto-calculate total
     if (field === 'quantity' || field === 'unitPrice') {
       updatedItems[index].total = (updatedItems[index].quantity || 0) * (updatedItems[index].unitPrice || 0);
     }
@@ -75,14 +109,16 @@ const PurchaseOrderForm = ({
     }
   };
 
-  const getProductName = (productId) => {
-    const product = products.find(p => p.id === productId);
-    return product ? product.name : '';
-  };
-
   return (
     <form className="purchase-order-form" onSubmit={handleSubmit}>
       <h3>{initialData ? '✏️ Edit Purchase Order' : '📦 New Purchase Order'}</h3>
+
+      {/* Debug line - remove in production */}
+      {process.env.NODE_ENV === 'development' && (
+        <div style={{ fontSize: '10px', color: '#999', padding: '4px' }}>
+          Debug: {suppliers.length} suppliers, {products.length} products
+        </div>
+      )}
 
       <div className="form-grid">
         <div className="form-group">
@@ -197,8 +233,8 @@ const PurchaseOrderForm = ({
                 <span>Rs. {(item.total || 0).toLocaleString()}</span>
               </div>
 
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="btn-remove-item"
                 onClick={() => removeItem(index)}
                 disabled={formData.items.length <= 1}
