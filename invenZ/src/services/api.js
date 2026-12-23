@@ -11,28 +11,34 @@ const api = axios.create({
   timeout: 10000,
 });
 
-// Request interceptor - Add token to every request
+// Request interceptor
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    // ✅ Prevent 304 Not Modified empty response
+    if (config.method === 'get') {
+      config.params = {
+        ...config.params,
+        _t: Date.now()  // cache-busting timestamp
+      };
+    }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - Handle errors
+// Response interceptor
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Handle 401 Unauthorized
     if (error.response?.status === 401) {
       const isLoginPage = window.location.pathname === '/login' ||
                           window.location.pathname === '/register';
-
-      // Only redirect if NOT already on login/register page
       if (!isLoginPage) {
         localStorage.removeItem('token');
         localStorage.removeItem('auth_user');
@@ -40,7 +46,6 @@ api.interceptors.response.use(
       }
     }
 
-    // Handle network errors
     if (!error.response) {
       console.error('Network Error:', error.message);
       return Promise.reject({
