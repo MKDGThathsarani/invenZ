@@ -30,7 +30,7 @@ const SalesOrders = () => {
           loadProducts(),  // ✅ Products load
         ]);
       } catch (err) {
-        console.error('Load sales orders error:', err);
+        console.error('Load data error:', err);
       } finally {
         setLoading(false);
       }
@@ -54,7 +54,7 @@ const SalesOrders = () => {
       };
 
       await createSalesOrder(orderData);
-      // ✅ OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
+      // ✅ Duplicate fix: OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
       setShowForm(false);
     } catch (err) {
       error(err.message || 'Failed to create sales order');
@@ -65,6 +65,7 @@ const SalesOrders = () => {
     if (!window.confirm(`Delete sales order ${order.order_number || order.orderNumber}?`)) return;
     try {
       await deleteSalesOrder(order.id);
+      // ✅ Duplicate fix: OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
     } catch (err) {
       error('Failed to delete order');
     }
