@@ -36,19 +36,18 @@ const ProductForm = ({
     if (!formData.name.trim()) newErrors.name = 'Product name is required';
     if (!formData.sku.trim()) newErrors.sku = 'SKU is required';
     if (!formData.category) newErrors.category = 'Category is required';
-    if (formData.purchasePrice && formData.purchasePrice < 0) newErrors.purchasePrice = 'Price cannot be negative';
-    if (formData.sellingPrice && formData.sellingPrice < 0) newErrors.sellingPrice = 'Price cannot be negative';
-    if (formData.minStock < 0) newErrors.minStock = 'Min stock cannot be negative';
-    if (formData.maxStock < formData.minStock) newErrors.maxStock = 'Max stock must be greater than min stock';
-    
+    if (formData.purchasePrice && parseFloat(formData.purchasePrice) < 0) newErrors.purchasePrice = 'Price cannot be negative';
+    if (formData.sellingPrice && parseFloat(formData.sellingPrice) < 0) newErrors.sellingPrice = 'Price cannot be negative';
+    if (parseInt(formData.minStock) < 0) newErrors.minStock = 'Min stock cannot be negative';
+    if (parseInt(formData.maxStock) < parseInt(formData.minStock)) newErrors.maxStock = 'Max stock must be greater than min stock';
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  // ✅ Simple handleSubmit
   const handleSubmit = (e) => {
     e.preventDefault();
-    
+
     if (validate()) {
       const submitData = {
         ...formData,
@@ -141,30 +140,32 @@ const ProductForm = ({
       </div>
 
       <div className="form-grid">
+        {/* ✅ Purchase Price - typeable */}
         <div className="form-group">
           <label>Purchase Price (Rs.)</label>
           <input
-            type="number"
+            type="text"
+            inputMode="decimal"
             name="purchasePrice"
             value={formData.purchasePrice}
             onChange={handleChange}
-            min="0"
-            step="0.01"
+            placeholder="0.00"
             className={errors.purchasePrice ? 'error' : ''}
             disabled={loading}
           />
           {errors.purchasePrice && <span className="error-text">{errors.purchasePrice}</span>}
         </div>
 
+        {/* ✅ Selling Price - typeable */}
         <div className="form-group">
           <label>Selling Price (Rs.)</label>
           <input
-            type="number"
+            type="text"
+            inputMode="decimal"
             name="sellingPrice"
             value={formData.sellingPrice}
             onChange={handleChange}
-            min="0"
-            step="0.01"
+            placeholder="0.00"
             className={errors.sellingPrice ? 'error' : ''}
             disabled={loading}
           />
@@ -174,11 +175,11 @@ const ProductForm = ({
         <div className="form-group">
           <label>Current Stock</label>
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             name="currentStock"
             value={formData.currentStock}
             onChange={handleChange}
-            min="0"
             disabled={loading}
           />
         </div>
@@ -206,11 +207,11 @@ const ProductForm = ({
         <div className="form-group">
           <label>Min Stock Level</label>
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             name="minStock"
             value={formData.minStock}
             onChange={handleChange}
-            min="0"
             className={errors.minStock ? 'error' : ''}
             disabled={loading}
           />
@@ -220,11 +221,11 @@ const ProductForm = ({
         <div className="form-group">
           <label>Max Stock Level</label>
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             name="maxStock"
             value={formData.maxStock}
             onChange={handleChange}
-            min="0"
             className={errors.maxStock ? 'error' : ''}
             disabled={loading}
           />
