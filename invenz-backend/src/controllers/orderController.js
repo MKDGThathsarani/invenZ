@@ -1,6 +1,7 @@
 // src/controllers/orderController.js
 const PurchaseOrder = require('../models/PurchaseOrder');
 const SalesOrder = require('../models/SalesOrder');
+const { pool } = require('../config/database');
 
 // ============ PURCHASE ORDERS ============
 const getPurchaseOrders = async (req, res) => {
@@ -42,6 +43,53 @@ const createPurchaseOrder = async (req, res) => {
   }
 };
 
+const updatePurchaseOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { supplier_id, order_date, expected_date, notes, status, items } = req.body;
+
+    const [orders] = await pool.execute('SELECT * FROM purchase_orders WHERE id = ?', [id]);
+    if (orders.length === 0) {
+      return res.status(404).json({ message: 'Purchase order not found' });
+    }
+
+    let totalAmount = 0;
+    if (items && items.length) {
+      for (const item of items) {
+        totalAmount += (parseInt(item.quantity) || 0) * (parseFloat(item.unit_price) || 0);
+      }
+    }
+
+    await pool.execute(
+      `UPDATE purchase_orders SET 
+        supplier_id = ?, order_date = ?, expected_date = ?, 
+        notes = ?, status = ?, total_amount = ?
+       WHERE id = ?`,
+      [supplier_id, order_date, expected_date || null,
+       notes || null, status || 'pending', totalAmount, id]
+    );
+
+    await pool.execute('DELETE FROM purchase_order_items WHERE purchase_order_id = ?', [id]);
+    if (items && items.length) {
+      for (const item of items) {
+        await pool.execute(
+          `INSERT INTO purchase_order_items 
+           (purchase_order_id, product_id, quantity, unit_price, total_price)
+           VALUES (?, ?, ?, ?, ?)`,
+          [id, item.product_id, item.quantity, item.unit_price,
+           (parseInt(item.quantity) || 0) * (parseFloat(item.unit_price) || 0)]
+        );
+      }
+    }
+
+    const updatedOrder = await PurchaseOrder.findById(id);
+    res.json({ success: true, message: 'Purchase order updated', order: updatedOrder });
+  } catch (error) {
+    console.error('Update purchase order error:', error);
+    res.status(500).json({ message: 'Failed to update purchase order' });
+  }
+};
+
 const updatePurchaseOrderStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -55,6 +103,26 @@ const updatePurchaseOrderStatus = async (req, res) => {
   } catch (error) {
     console.error('Update PO status error:', error);
     res.status(500).json({ message: error.message || 'Failed to update status' });
+  }
+};
+
+const deletePurchaseOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [orders] = await pool.execute(
+      'SELECT * FROM purchase_orders WHERE id = ?',
+      [id]
+    );
+    if (orders.length === 0) {
+      return res.status(404).json({ message: 'Purchase order not found' });
+    }
+
+    await pool.execute('DELETE FROM purchase_orders WHERE id = ?', [id]);
+    res.json({ success: true, message: 'Purchase order deleted successfully' });
+  } catch (error) {
+    console.error('Delete purchase order error:', error);
+    res.status(500).json({ message: 'Failed to delete purchase order' });
   }
 };
 
@@ -98,6 +166,53 @@ const createSalesOrder = async (req, res) => {
   }
 };
 
+const updateSalesOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { customer_name, customer_email, customer_phone, order_date, notes, status, items } = req.body;
+
+    const [orders] = await pool.execute('SELECT * FROM sales_orders WHERE id = ?', [id]);
+    if (orders.length === 0) {
+      return res.status(404).json({ message: 'Sales order not found' });
+    }
+
+    let totalAmount = 0;
+    if (items && items.length) {
+      for (const item of items) {
+        totalAmount += (parseInt(item.quantity) || 0) * (parseFloat(item.unit_price) || 0);
+      }
+    }
+
+    await pool.execute(
+      `UPDATE sales_orders SET 
+        customer_name = ?, customer_email = ?, customer_phone = ?, 
+        order_date = ?, notes = ?, status = ?, total_amount = ?
+       WHERE id = ?`,
+      [customer_name, customer_email || null, customer_phone || null,
+       order_date, notes || null, status || 'pending', totalAmount, id]
+    );
+
+    await pool.execute('DELETE FROM sales_order_items WHERE sales_order_id = ?', [id]);
+    if (items && items.length) {
+      for (const item of items) {
+        await pool.execute(
+          `INSERT INTO sales_order_items 
+           (sales_order_id, product_id, quantity, unit_price, total_price)
+           VALUES (?, ?, ?, ?, ?)`,
+          [id, item.product_id, item.quantity, item.unit_price,
+           (parseInt(item.quantity) || 0) * (parseFloat(item.unit_price) || 0)]
+        );
+      }
+    }
+
+    const updatedOrder = await SalesOrder.findById(id);
+    res.json({ success: true, message: 'Sales order updated', order: updatedOrder });
+  } catch (error) {
+    console.error('Update sales order error:', error);
+    res.status(500).json({ message: 'Failed to update sales order' });
+  }
+};
+
 const updateSalesOrderStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -114,9 +229,28 @@ const updateSalesOrderStatus = async (req, res) => {
   }
 };
 
+const deleteSalesOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [orders] = await pool.execute(
+      'SELECT * FROM sales_orders WHERE id = ?',
+      [id]
+    );
+    if (orders.length === 0) {
+      return res.status(404).json({ message: 'Sales order not found' });
+    }
+
+    await pool.execute('DELETE FROM sales_orders WHERE id = ?', [id]);
+    res.json({ success: true, message: 'Sales order deleted successfully' });
+  } catch (error) {
+    console.error('Delete sales order error:', error);
+    res.status(500).json({ message: 'Failed to delete sales order' });
+  }
+};
+
 const getOrderStats = async (req, res) => {
   try {
-    const { pool } = require('../config/database');
     const [po] = await pool.execute('SELECT COUNT(*) AS total, SUM(status = "pending") AS pending, SUM(status = "received") AS completed FROM purchase_orders');
     const [so] = await pool.execute('SELECT COUNT(*) AS total, SUM(status = "pending") AS pending, SUM(status = "completed") AS completed FROM sales_orders');
     res.json({
@@ -133,7 +267,9 @@ const getOrderStats = async (req, res) => {
 };
 
 module.exports = {
-  getPurchaseOrders, getPurchaseOrder, createPurchaseOrder, updatePurchaseOrderStatus,
-  getSalesOrders, getSalesOrder, createSalesOrder, updateSalesOrderStatus,
+  getPurchaseOrders, getPurchaseOrder, createPurchaseOrder, updatePurchaseOrder, updatePurchaseOrderStatus,
+  deletePurchaseOrder,
+  getSalesOrders, getSalesOrder, createSalesOrder, updateSalesOrder, updateSalesOrderStatus,
+  deleteSalesOrder,
   getOrderStats
 };

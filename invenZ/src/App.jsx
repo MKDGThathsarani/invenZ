@@ -31,6 +31,8 @@ import StockMovements from './pages/StockMovements';
 import Orders from './pages/Orders';
 import PurchaseOrders from './pages/PurchaseOrders';
 import SalesOrders from './pages/SalesOrders';
+import EditPurchaseOrder from './pages/EditPurchaseOrder';
+import EditSalesOrder from './pages/EditSalesOrder';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
@@ -78,10 +80,12 @@ function App() {
                       <Route path="/stock" element={<Layout><Stock /></Layout>} />
                       <Route path="/stock/movements" element={<Layout><StockMovements /></Layout>} />
                       
-                      {/* Orders - forms modal එකක් විදිහට */}
+                      {/* Orders */}
                       <Route path="/orders" element={<Layout><Orders /></Layout>} />
                       <Route path="/orders/purchase" element={<Layout><PurchaseOrders /></Layout>} />
+                      <Route path="/orders/purchase/edit/:id" element={<Layout><EditPurchaseOrder /></Layout>} />
                       <Route path="/orders/sales" element={<Layout><SalesOrders /></Layout>} />
+                      <Route path="/orders/sales/edit/:id" element={<Layout><EditSalesOrder /></Layout>} />
                       
                       {/* Reports */}
                       <Route path="/reports" element={<Layout><Reports /></Layout>} />

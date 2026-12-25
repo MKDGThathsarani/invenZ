@@ -51,7 +51,6 @@ export const orderService = {
     }
   },
 
-  // ✅ FIXED: patch → put
   updatePurchaseOrderStatus: async (id, status) => {
     try {
       const response = await api.put(`/orders/purchase/${id}/status`, { status });
@@ -110,7 +109,6 @@ export const orderService = {
     }
   },
 
-  // ✅ FIXED: patch → put
   updateSalesOrderStatus: async (id, status) => {
     try {
       const response = await api.put(`/orders/sales/${id}/status`, { status });
