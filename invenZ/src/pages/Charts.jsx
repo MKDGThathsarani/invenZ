@@ -1,11 +1,9 @@
 // src/pages/Charts.jsx
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import './Charts.css';
 
 const Charts = () => {
-  const navigate = useNavigate();
   const salesChartRef = useRef(null);
   const categoryChartRef = useRef(null);
   const stockChartRef = useRef(null);
@@ -15,13 +13,9 @@ const Charts = () => {
   const [categoryData, setCategoryData] = useState({ labels: [], values: [] });
   const [stockData, setStockData] = useState({ labels: ['In Stock', 'Low Stock', 'Out of Stock'], values: [0, 0, 0] });
   const [summary, setSummary] = useState({
-    totalRevenue: 0,
-    totalProducts: 0,
-    lowStockItems: 0,
-    suppliers: 0,
+    totalRevenue: 0, totalProducts: 0, lowStockItems: 0, suppliers: 0,
   });
 
-  // ✅ Fetch real data from dashboard API
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -29,7 +23,6 @@ const Charts = () => {
         const response = await api.get('/dashboard/stats');
         const data = response.data;
 
-        // 1. Monthly Sales → Bar chart
         const monthlySales = data.monthlySales || [];
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const salesLabels = monthlySales.map(m => {
@@ -39,14 +32,12 @@ const Charts = () => {
         const salesValues = monthlySales.map(m => Math.round(parseFloat(m.amount) || 0));
         setSalesData({ labels: salesLabels, values: salesValues });
 
-        // 2. Category Breakdown → Donut chart
         const categoryBreakdown = data.categoryBreakdown || [];
         setCategoryData({
           labels: categoryBreakdown.map(c => c.category),
           values: categoryBreakdown.map(c => parseInt(c.count) || 0),
         });
 
-        // 3. Stock Status → Donut chart
         const products = data.products || {};
         setStockData({
           labels: ['In Stock', 'Low Stock', 'Out of Stock'],
@@ -57,7 +48,6 @@ const Charts = () => {
           ],
         });
 
-        // 4. Summary cards
         setSummary({
           totalRevenue: parseFloat(data.sales?.total?.amount || 0),
           totalProducts: products.totalProducts || 0,
@@ -73,7 +63,6 @@ const Charts = () => {
     fetchData();
   }, []);
 
-  // ✅ Draw charts when data is loaded
   useEffect(() => {
     if (!loading) {
       setTimeout(() => {
@@ -97,7 +86,6 @@ const Charts = () => {
     ctx.clearRect(0, 0, width, height);
     const maxValue = Math.max(...salesData.values, 1) * 1.2;
 
-    // Grid
     ctx.strokeStyle = '#e8f0e8';
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 4]);
@@ -116,7 +104,6 @@ const Charts = () => {
     }
     ctx.setLineDash([]);
 
-    // Bars
     const barWidth = chartWidth / salesData.labels.length * 0.6;
     const gap = chartWidth / salesData.labels.length;
     salesData.labels.forEach((label, index) => {
@@ -244,7 +231,6 @@ const Charts = () => {
       startAngle = endAngle;
     });
 
-    // Legend
     const legendX = width - 100;
     let legendY = 30;
     stockData.labels.forEach((label, index) => {
@@ -290,15 +276,14 @@ const Charts = () => {
 
   return (
     <div className="charts-page">
-      <button className="back-btn" onClick={() => navigate('/')}>← Back to Dashboard</button>
-      
+      {/* ❌ Back to Dashboard button ඉවත් කරලා — Layout.jsx එකෙන් එනවා */}
+
       <div className="charts-header">
         <h1>📉 Charts & Analytics</h1>
         <p>Visualize your inventory data with interactive charts</p>
       </div>
 
       <div className="charts-grid">
-        {/* Sales Chart */}
         <div className="chart-card">
           <div className="chart-header">
             <h3>📈 Sales Trend</h3>
@@ -313,7 +298,6 @@ const Charts = () => {
           </div>
         </div>
 
-        {/* Category Chart */}
         <div className="chart-card">
           <div className="chart-header">
             <h3>🏷️ Products by Category</h3>
@@ -328,7 +312,6 @@ const Charts = () => {
           </div>
         </div>
 
-        {/* Stock Chart */}
         <div className="chart-card">
           <div className="chart-header">
             <h3>📦 Stock Status</h3>
@@ -345,7 +328,6 @@ const Charts = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div className="charts-summary">
         <div className="summary-card">
           <span className="summary-icon">💰</span>
