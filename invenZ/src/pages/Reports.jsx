@@ -1,16 +1,11 @@
-// src/pages/Reports.jsx - With Real Backend Data
+// src/pages/Reports.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { reportService } from '../services';
 import './Reports.css';
 
 const Reports = () => {
-  const navigate = useNavigate();
   const [reportType, setReportType] = useState('sales');
-  const [dateRange, setDateRange] = useState({
-    start: '',
-    end: ''
-  });
+  const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [loading, setLoading] = useState(false);
   const [reportData, setReportData] = useState(null);
   const [exportError, setExportError] = useState(null);
@@ -22,7 +17,6 @@ const Reports = () => {
     { id: 'profit', label: 'Profit Report', icon: '💰' }
   ];
 
-  // ✅ Generate Report from real backend
   const handleGenerate = async () => {
     setLoading(true);
     setExportError(null);
@@ -110,13 +104,11 @@ const Reports = () => {
     }
   };
 
-  // ✅ Export to Excel
   const exportToExcel = async () => {
     if (!reportData) {
       alert('Please generate a report first!');
       return;
     }
-
     try {
       const XLSX = await import('xlsx');
       const excelData = reportData.data.map(item => {
@@ -127,7 +119,6 @@ const Reports = () => {
         });
         return row;
       });
-
       const ws = XLSX.utils.json_to_sheet(excelData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Report');
@@ -139,13 +130,11 @@ const Reports = () => {
     }
   };
 
-  // ✅ Export to PDF
   const exportToPDF = async () => {
     if (!reportData) {
       alert('Please generate a report first!');
       return;
     }
-
     try {
       const jsPDFModule = await import('jspdf');
       const autoTableModule = await import('jspdf-autotable');
@@ -209,7 +198,7 @@ const Reports = () => {
 
   return (
     <div className="reports-page">
-      <button className="back-btn" onClick={() => navigate('/')}>← Back to Dashboard</button>
+      {/* ❌ Back to Dashboard button ඉවත් කරලා — Layout.jsx එකෙන් එනවා */}
 
       <div className="page-header">
         <h1>📋 Reports</h1>
@@ -300,14 +289,14 @@ const Reports = () => {
                         const key = col.toLowerCase().replace(/ /g, '_');
                         let value = item[key];
                         if (value === undefined || value === null) value = '';
-                        
+
                         if (typeof value === 'number' && (col.toLowerCase().includes('amount') || col.toLowerCase().includes('revenue') || col.toLowerCase().includes('cost') || col.toLowerCase().includes('profit'))) {
                           value = `Rs. ${value.toLocaleString()}`;
                         }
                         if (col.toLowerCase().includes('date') && value) {
                           value = new Date(value).toLocaleDateString();
                         }
-                        
+
                         if (col.toLowerCase().includes('status')) {
                           const statusClass = String(value).toLowerCase().replace(/ /g, '-');
                           return (
