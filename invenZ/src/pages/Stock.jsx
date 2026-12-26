@@ -16,11 +16,7 @@ const Stock = () => {
   const [categories, setCategories] = useState([]);
   const [viewMode, setViewMode] = useState('grid');
   const [stats, setStats] = useState({
-    totalItems: 0,
-    totalValue: 0,
-    lowStockCount: 0,
-    outOfStockCount: 0,
-    categoriesCount: 0
+    totalItems: 0, totalValue: 0, lowStockCount: 0, outOfStockCount: 0, categoriesCount: 0
   });
 
   useEffect(() => {
@@ -46,25 +42,17 @@ const Stock = () => {
 
   const calculateStats = (productsData) => {
     const data = Array.isArray(productsData) ? productsData : [];
-    
     const totalItems = data.reduce((sum, p) => sum + (p?.currentStock || 0), 0);
     const totalValue = data.reduce((sum, p) => sum + ((p?.currentStock || 0) * (p?.purchasePrice || 0)), 0);
     const lowStockCount = data.filter(p => (p?.currentStock || 0) <= (p?.minStock || 0)).length;
     const outOfStockCount = data.filter(p => (p?.currentStock || 0) === 0).length;
     const categoriesCount = [...new Set(data.map(p => p?.category).filter(Boolean))].length;
 
-    setStats({
-      totalItems,
-      totalValue,
-      lowStockCount,
-      outOfStockCount,
-      categoriesCount
-    });
+    setStats({ totalItems, totalValue, lowStockCount, outOfStockCount, categoriesCount });
   };
 
   const handleUpdateStock = async (productId, newStock) => {
     if (newStock < 0) return;
-    
     try {
       setUpdating(productId);
       await updateStock(productId, newStock);
@@ -78,20 +66,18 @@ const Stock = () => {
     }
   };
 
-  const filteredProducts = products
-    .filter(product => {
-      const matchesSearch = product?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           product?.sku?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === 'all' || product?.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
+  const filteredProducts = products.filter(product => {
+    const matchesSearch = product?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         product?.sku?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || product?.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const getStockStatus = (product) => {
     const current = product?.currentStock || 0;
     const min = product?.minStock || 5;
     const max = product?.maxStock || 100;
     const ratio = current / min;
-    
     if (current <= 0) return { label: 'Out of Stock', className: 'out-of-stock', icon: '🚫', color: '#F44336' };
     if (ratio <= 0.5) return { label: 'Critical', className: 'critical', icon: '🔴', color: '#F44336' };
     if (ratio <= 1) return { label: 'Low Stock', className: 'low-stock', icon: '🟡', color: '#FF9800' };
@@ -110,21 +96,14 @@ const Stock = () => {
 
   return (
     <div className="stock-page">
-      {/* Back to Dashboard */}
-      <div className="stock-nav">
-        <button className="btn-back-dashboard" onClick={() => navigate('/dashboard')}>
-          <span className="back-icon">←</span> Back to Dashboard
-        </button>
-      </div>
+      {/* ❌ Back to Dashboard button ඉවත් කරලා — Layout.jsx එකෙන් එනවා */}
 
-      {/* Refresh Button Only */}
       <div className="stock-actions">
         <button className="btn-refresh" onClick={loadProducts} disabled={loading}>
           🔄 Refresh
         </button>
       </div>
 
-      {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon" style={{ background: '#e8f5e9' }}>📦</div>
@@ -163,7 +142,6 @@ const Stock = () => {
         </div>
       </div>
 
-      {/* Filters */}
       <div className="filters-section">
         <div className="search-box">
           <span className="search-icon">🔍</span>
@@ -173,9 +151,7 @@ const Stock = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          {searchTerm && (
-            <button className="clear-search" onClick={() => setSearchTerm('')}>✕</button>
-          )}
+          {searchTerm && <button className="clear-search" onClick={() => setSearchTerm('')}>✕</button>}
         </div>
 
         <div className="filter-controls">
@@ -191,30 +167,24 @@ const Stock = () => {
           </select>
 
           <div className="view-toggle">
-            <button 
+            <button
               className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
               onClick={() => setViewMode('grid')}
               title="Grid View"
-            >
-              ⊞
-            </button>
-            <button 
+            >⊞</button>
+            <button
               className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
               onClick={() => setViewMode('list')}
               title="List View"
-            >
-              ☰
-            </button>
+            >☰</button>
           </div>
         </div>
       </div>
 
-      {/* Results Count */}
       <div className="results-count">
         Showing <strong>{filteredProducts.length}</strong> of <strong>{products.length}</strong> products
       </div>
 
-      {/* Stock Grid/List */}
       {filteredProducts.length === 0 ? (
         <div className="empty-state">
           <span className="empty-icon">📦</span>
@@ -226,7 +196,7 @@ const Stock = () => {
           {filteredProducts.map((product) => {
             const stockStatus = getStockStatus(product);
             const isUpdating = updating === product.id;
-            
+
             if (viewMode === 'list') {
               return (
                 <div key={product.id} className="stock-list-item">
@@ -246,33 +216,23 @@ const Stock = () => {
                   </div>
                   <div className="list-item-actions">
                     <div className="stock-control">
-                      <button 
+                      <button
                         className="btn-stock-adjust"
                         onClick={() => handleUpdateStock(product.id, (product.currentStock || 0) + 1)}
                         disabled={isUpdating}
-                      >
-                        +1
-                      </button>
-                      <button 
+                      >+1</button>
+                      <button
                         className="btn-stock-adjust"
                         onClick={() => handleUpdateStock(product.id, Math.max(0, (product.currentStock || 0) - 1))}
                         disabled={isUpdating}
-                      >
-                        -1
-                      </button>
+                      >-1</button>
                     </div>
-                    <button 
-                      className="btn-view"
-                      onClick={() => navigate(`/products/${product.id}`)}
-                    >
-                      👁️
-                    </button>
+                    <button className="btn-view" onClick={() => navigate(`/products/${product.id}`)}>👁️</button>
                   </div>
                 </div>
               );
             }
 
-            // Grid View
             return (
               <div key={product.id} className="stock-card">
                 <div className="stock-card-header">
@@ -285,7 +245,7 @@ const Stock = () => {
                   <h4>{product.name}</h4>
                   <p className="product-sku">SKU: {product.sku}</p>
                   <p className="product-category">{product.category || 'Uncategorized'}</p>
-                  
+
                   <div className="stock-details">
                     <div className="detail-item">
                       <span className="label">Current Stock:</span>
@@ -308,37 +268,31 @@ const Stock = () => {
                   </div>
 
                   <div className="stock-bar">
-                    <div 
+                    <div
                       className={`stock-fill ${stockStatus.className}`}
-                      style={{ 
-                        width: `${Math.min(((product.currentStock || 0) / (product.maxStock || 100)) * 100, 100)}%` 
+                      style={{
+                        width: `${Math.min(((product.currentStock || 0) / (product.maxStock || 100)) * 100, 100)}%`
                       }}
                     />
                   </div>
 
                   <div className="stock-controls">
-                    <button 
+                    <button
                       className="btn-adjust"
                       onClick={() => handleUpdateStock(product.id, Math.max(0, (product.currentStock || 0) - 1))}
                       disabled={isUpdating}
-                    >
-                      −
-                    </button>
+                    >−</button>
                     <span className="stock-count">{product.currentStock || 0}</span>
-                    <button 
+                    <button
                       className="btn-adjust"
                       onClick={() => handleUpdateStock(product.id, (product.currentStock || 0) + 1)}
                       disabled={isUpdating}
-                    >
-                      +
-                    </button>
-                    <button 
+                    >+</button>
+                    <button
                       className="btn-adjust-large"
                       onClick={() => handleUpdateStock(product.id, (product.currentStock || 0) + 10)}
                       disabled={isUpdating}
-                    >
-                      {isUpdating ? '...' : '+10'}
-                    </button>
+                    >{isUpdating ? '...' : '+10'}</button>
                   </div>
                 </div>
               </div>
