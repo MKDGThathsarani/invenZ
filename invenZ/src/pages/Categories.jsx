@@ -1,6 +1,5 @@
 // src/pages/Categories.jsx
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../context/NotificationContext';
 import { useProduct } from '../context/ProductContext';
 import { useAuth } from '../context/AuthContext';
@@ -10,7 +9,6 @@ import {
 import './Categories.css';
 
 const Categories = () => {
-  const navigate = useNavigate();
   const { success, error: showError } = useNotification();
   const { products = [] } = useProduct();
   const { currentUser } = useAuth();
@@ -132,7 +130,7 @@ const Categories = () => {
 
   return (
     <div className="categories-page">
-      <button className="back-btn" onClick={() => navigate('/')}>← Back to Dashboard</button>
+      {/* ❌ Back to Dashboard button ඉවත් කරලා — Layout.jsx එකෙන් එනවා */}
 
       <div className="page-header">
         <div>
@@ -191,9 +189,7 @@ const Categories = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        {searchTerm && (
-          <button className="clear-search" onClick={() => setSearchTerm('')}>✕</button>
-        )}
+        {searchTerm && <button className="clear-search" onClick={() => setSearchTerm('')}>✕</button>}
       </div>
 
       {showForm && (
@@ -243,9 +239,7 @@ const Categories = () => {
           <span className="empty-icon">🏷️</span>
           <h3>No categories found</h3>
           <p>{searchTerm ? 'Try adjusting your search' : 'Create your first category to organize your products'}</p>
-          {!searchTerm && (
-            <button className="btn-add" onClick={handleAdd}>+ Add Category</button>
-          )}
+          {!searchTerm && <button className="btn-add" onClick={handleAdd}>+ Add Category</button>}
         </div>
       ) : (
         <div className="categories-grid">
