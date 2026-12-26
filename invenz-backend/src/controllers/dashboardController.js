@@ -9,7 +9,7 @@ const getDashboardStats = async (req, res) => {
       SELECT
         COUNT(*) AS totalProducts,
         COALESCE(SUM(current_stock), 0) AS totalStock,
-        COALESCE(SUM(current_stock * selling_price), 0) AS totalStockValue,
+        COALESCE(SUM(current_stock * purchase_price), 0) AS totalStockValue,
         SUM(CASE WHEN current_stock <= min_stock AND current_stock > 0 THEN 1 ELSE 0 END) AS lowStockCount,
         SUM(CASE WHEN current_stock = 0 THEN 1 ELSE 0 END) AS outOfStockCount
       FROM products
