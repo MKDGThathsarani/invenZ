@@ -1,6 +1,7 @@
 // src/pages/Charts.jsx
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import api from '../services/api';
 import './Charts.css';
 
 const Charts = () => {
@@ -9,41 +10,92 @@ const Charts = () => {
   const categoryChartRef = useRef(null);
   const stockChartRef = useRef(null);
 
-  const salesData = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    values: [12, 19, 15, 22, 28, 35, 30, 42, 38, 45, 50, 55]
-  };
+  const [loading, setLoading] = useState(true);
+  const [salesData, setSalesData] = useState({ labels: [], values: [] });
+  const [categoryData, setCategoryData] = useState({ labels: [], values: [] });
+  const [stockData, setStockData] = useState({ labels: ['In Stock', 'Low Stock', 'Out of Stock'], values: [0, 0, 0] });
+  const [summary, setSummary] = useState({
+    totalRevenue: 0,
+    totalProducts: 0,
+    lowStockItems: 0,
+    suppliers: 0,
+  });
 
-  const categoryData = {
-    labels: ['Electronics', 'Food', 'Clothing', 'Books', 'Home', 'Other'],
-    values: [45, 30, 20, 15, 10, 8]
-  };
-
-  const stockData = {
-    labels: ['In Stock', 'Low Stock', 'Out of Stock'],
-    values: [75, 15, 10]
-  };
-
+  // ✅ Fetch real data from dashboard API
   useEffect(() => {
-    setTimeout(() => {
-      drawSalesChart();
-      drawCategoryChart();
-      drawStockChart();
-    }, 100);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get('/dashboard/stats');
+        const data = response.data;
+
+        // 1. Monthly Sales → Bar chart
+        const monthlySales = data.monthlySales || [];
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const salesLabels = monthlySales.map(m => {
+          const monthNum = parseInt(m.month.split('-')[1], 10) - 1;
+          return monthNames[monthNum] || m.month;
+        });
+        const salesValues = monthlySales.map(m => Math.round(parseFloat(m.amount) || 0));
+        setSalesData({ labels: salesLabels, values: salesValues });
+
+        // 2. Category Breakdown → Donut chart
+        const categoryBreakdown = data.categoryBreakdown || [];
+        setCategoryData({
+          labels: categoryBreakdown.map(c => c.category),
+          values: categoryBreakdown.map(c => parseInt(c.count) || 0),
+        });
+
+        // 3. Stock Status → Donut chart
+        const products = data.products || {};
+        setStockData({
+          labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+          values: [
+            (products.totalProducts || 0) - (products.lowStockCount || 0) - (products.outOfStockCount || 0),
+            products.lowStockCount || 0,
+            products.outOfStockCount || 0,
+          ],
+        });
+
+        // 4. Summary cards
+        setSummary({
+          totalRevenue: parseFloat(data.sales?.total?.amount || 0),
+          totalProducts: products.totalProducts || 0,
+          lowStockItems: products.lowStockCount || 0,
+          suppliers: data.suppliers?.totalSuppliers || 0,
+        });
+      } catch (error) {
+        console.error('Charts fetch error:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
   }, []);
+
+  // ✅ Draw charts when data is loaded
+  useEffect(() => {
+    if (!loading) {
+      setTimeout(() => {
+        drawSalesChart();
+        drawCategoryChart();
+        drawStockChart();
+      }, 100);
+    }
+  }, [loading, salesData, categoryData, stockData]);
 
   const drawSalesChart = () => {
     const canvas = salesChartRef.current;
-    if (!canvas) return;
+    if (!canvas || salesData.labels.length === 0) return;
     const ctx = canvas.getContext('2d');
     const width = canvas.width;
     const height = canvas.height;
-    const padding = { top: 30, bottom: 40, left: 40, right: 20 };
+    const padding = { top: 30, bottom: 40, left: 50, right: 20 };
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
 
     ctx.clearRect(0, 0, width, height);
-    const maxValue = Math.max(...salesData.values) * 1.2;
+    const maxValue = Math.max(...salesData.values, 1) * 1.2;
 
     // Grid
     ctx.strokeStyle = '#e8f0e8';
@@ -60,7 +112,7 @@ const Charts = () => {
       ctx.font = '10px Inter, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(Math.round(value), padding.left - 10, y);
+      ctx.fillText(Math.round(value).toLocaleString(), padding.left - 10, y);
     }
     ctx.setLineDash([]);
 
@@ -95,7 +147,7 @@ const Charts = () => {
 
   const drawCategoryChart = () => {
     const canvas = categoryChartRef.current;
-    if (!canvas) return;
+    if (!canvas || categoryData.labels.length === 0) return;
     const ctx = canvas.getContext('2d');
     const width = canvas.width;
     const height = canvas.height;
@@ -104,8 +156,8 @@ const Charts = () => {
     const radius = Math.min(width, height) / 2 - 30;
 
     ctx.clearRect(0, 0, width, height);
-    const total = categoryData.values.reduce((sum, v) => sum + v, 0);
-    const colors = ['#1B5E20', '#4CAF50', '#FF9800', '#2196F3', '#9C27B0', '#F44336'];
+    const total = categoryData.values.reduce((sum, v) => sum + v, 0) || 1;
+    const colors = ['#1B5E20', '#4CAF50', '#FF9800', '#2196F3', '#9C27B0', '#F44336', '#00BCD4', '#795548'];
     let startAngle = -Math.PI / 2;
 
     categoryData.labels.forEach((label, index) => {
@@ -160,12 +212,13 @@ const Charts = () => {
     const radius = Math.min(width, height) / 2 - 30;
 
     ctx.clearRect(0, 0, width, height);
-    const total = stockData.values.reduce((sum, v) => sum + v, 0);
+    const total = stockData.values.reduce((sum, v) => sum + v, 0) || 1;
     const colors = ['#43A047', '#FF9800', '#F44336'];
     let startAngle = -Math.PI / 2;
 
     stockData.labels.forEach((label, index) => {
       const sliceAngle = (stockData.values[index] / total) * 2 * Math.PI;
+      if (sliceAngle <= 0) return;
       const endAngle = startAngle + sliceAngle;
       ctx.beginPath();
       ctx.moveTo(centerX, centerY);
@@ -223,6 +276,18 @@ const Charts = () => {
     };
   }
 
+  if (loading) {
+    return (
+      <div className="loader-container">
+        <div className="loader-spinner"></div>
+        <p>Loading charts...</p>
+      </div>
+    );
+  }
+
+  const totalSales = salesData.values.reduce((a, b) => a + b, 0);
+  const avgSales = salesData.values.length ? Math.round(totalSales / salesData.values.length) : 0;
+
   return (
     <div className="charts-page">
       <button className="back-btn" onClick={() => navigate('/')}>← Back to Dashboard</button>
@@ -233,7 +298,7 @@ const Charts = () => {
       </div>
 
       <div className="charts-grid">
-        {/* Sales Chart - width 500, height 280 */}
+        {/* Sales Chart */}
         <div className="chart-card">
           <div className="chart-header">
             <h3>📈 Sales Trend</h3>
@@ -243,12 +308,12 @@ const Charts = () => {
             <canvas ref={salesChartRef} width="500" height="280" />
           </div>
           <div className="chart-footer">
-            <span>Total Sales: <strong>{salesData.values.reduce((a, b) => a + b, 0)}</strong></span>
-            <span>Avg: <strong>{Math.round(salesData.values.reduce((a, b) => a + b, 0) / salesData.values.length)}</strong></span>
+            <span>Total Sales: <strong>Rs. {totalSales.toLocaleString()}</strong></span>
+            <span>Avg: <strong>Rs. {avgSales.toLocaleString()}</strong></span>
           </div>
         </div>
 
-        {/* Category Chart - width 350, height 280 */}
+        {/* Category Chart */}
         <div className="chart-card">
           <div className="chart-header">
             <h3>🏷️ Products by Category</h3>
@@ -263,7 +328,7 @@ const Charts = () => {
           </div>
         </div>
 
-        {/* Stock Chart - width 350, height 280 */}
+        {/* Stock Chart */}
         <div className="chart-card">
           <div className="chart-header">
             <h3>📦 Stock Status</h3>
@@ -286,28 +351,28 @@ const Charts = () => {
           <span className="summary-icon">💰</span>
           <div>
             <h4>Total Revenue</h4>
-            <p>Rs. 125,000</p>
+            <p>Rs. {summary.totalRevenue.toLocaleString()}</p>
           </div>
         </div>
         <div className="summary-card">
           <span className="summary-icon">📦</span>
           <div>
             <h4>Total Products</h4>
-            <p>1,245</p>
+            <p>{summary.totalProducts}</p>
           </div>
         </div>
         <div className="summary-card">
           <span className="summary-icon">⚠️</span>
           <div>
             <h4>Low Stock Items</h4>
-            <p>15</p>
+            <p>{summary.lowStockItems}</p>
           </div>
         </div>
         <div className="summary-card">
           <span className="summary-icon">🏢</span>
           <div>
             <h4>Suppliers</h4>
-            <p>24</p>
+            <p>{summary.suppliers}</p>
           </div>
         </div>
       </div>

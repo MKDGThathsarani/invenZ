@@ -1,18 +1,18 @@
 // src/components/orders/SalesOrderList.jsx
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import './SalesOrderList.css';
 
 const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'manager';
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
 
   const statusColors = {
-    pending: 'warning',
-    processing: 'info',
-    completed: 'success',
-    cancelled: 'danger',
-    shipped: 'primary',
-    delivered: 'success'
+    pending: 'warning', processing: 'info', completed: 'success',
+    cancelled: 'danger', shipped: 'primary', delivered: 'success'
   };
 
   const normalizedOrders = orders.map(order => ({
@@ -93,7 +93,9 @@ const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
                     <div className="action-buttons">
                       <button className="btn-view" onClick={() => onView?.(order.raw)}>👁️</button>
                       <button className="btn-edit" onClick={() => onEdit?.(order.raw)}>✏️</button>
-                      <button className="btn-delete" onClick={() => onDelete?.(order.raw)}>🗑️</button>
+                      {isAdmin && (
+                        <button className="btn-delete" onClick={() => onDelete?.(order.raw)}>🗑️</button>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -12,7 +12,7 @@ const EditSalesOrder = () => {
   const navigate = useNavigate();
   const { getSalesOrder, updateSalesOrder } = useOrder();
   const { products = [], loadProducts } = useProduct();
-  const { success, error } = useNotification();
+  const { error } = useNotification();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +51,7 @@ const EditSalesOrder = () => {
       };
 
       await updateSalesOrder(id, orderData);
-      success('Sales order updated successfully!');
+      // ✅ OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
       navigate('/orders/sales');
     } catch (err) {
       error(err.message || 'Failed to update sales order');

@@ -3,18 +3,18 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../context/NotificationContext';
 import { useProduct } from '../context/ProductContext';
+import { useAuth } from '../context/AuthContext';
 import {
-  getCategories,
-  addCategory,
-  updateCategory,
-  deleteCategory
+  getCategories, addCategory, updateCategory, deleteCategory
 } from '../services/categoryService';
 import './Categories.css';
 
 const Categories = () => {
   const navigate = useNavigate();
   const { success, error: showError } = useNotification();
-  const { products = [] } = useProduct(); // ✅ products ගන්න
+  const { products = [] } = useProduct();
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'manager';
 
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,17 +22,8 @@ const Categories = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    icon: '📦',
-    color: '#1B5E20'
-  });
+  const [formData, setFormData] = useState({ name: '', description: '', icon: '📦', color: '#1B5E20' });
 
-  const icons = ['📦', '💻', '🍔', '👕', '📚', '🏠', '⚡', '🎮', '📱', '🎨', '🏢', '🛒', '📊', '⚙️', '🎯', '🔧', '🖥️', '📷', '🎵', '✈️', '🥗', '☕', '🍕', '🧸', '🎸'];
-  const colors = ['#1B5E20', '#FF9800', '#4CAF50', '#2196F3', '#9C27B0', '#F44336', '#E91E63', '#00BCD4', '#795548', '#607D8B', '#8BC34A', '#FF5722', '#3F51B5', '#009688'];
-
-  // Load categories
   const loadCategories = async () => {
     try {
       setLoading(true);
@@ -51,7 +42,6 @@ const Categories = () => {
     loadCategories();
   }, []);
 
-  // ✅ Calculate product count per category from products array
   const categoriesWithCount = useMemo(() => {
     return categories.map(cat => ({
       ...cat,
@@ -59,7 +49,6 @@ const Categories = () => {
     }));
   }, [categories, products]);
 
-  // Helper: Get count color
   const getCountColor = (count) => {
     if (count === 0) return '#ffebee';
     if (count < 5) return '#fff3e0';
@@ -67,26 +56,22 @@ const Categories = () => {
     return '#1B5E20';
   };
 
-  // Filter categories
   const filteredCategories = categoriesWithCount.filter(cat =>
     cat.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     cat.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Stats
   const totalCategories = categoriesWithCount.length;
   const totalProducts = products.length;
   const activeCategories = categoriesWithCount.filter(cat => cat.count > 0).length;
   const emptyCategories = categoriesWithCount.filter(cat => cat.count === 0).length;
 
-  // Add Category
   const handleAdd = () => {
     setEditingCategory(null);
     setFormData({ name: '', description: '', icon: '📦', color: '#1B5E20' });
     setShowForm(true);
   };
 
-  // Edit Category
   const handleEdit = (category) => {
     setEditingCategory(category);
     setFormData({
@@ -98,10 +83,8 @@ const Categories = () => {
     setShowForm(true);
   };
 
-  // Delete Category
   const handleDelete = async (category) => {
     if (!window.confirm(`Are you sure you want to delete "${category.name}"?`)) return;
-
     try {
       await deleteCategory(category.id);
       await loadCategories();
@@ -111,22 +94,15 @@ const Categories = () => {
     }
   };
 
-  // Submit Form
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       showError('Category name is required');
       return;
     }
-
     try {
       setSubmitting(true);
-
-      const categoryData = {
-        name: formData.name.trim(),
-        description: formData.description.trim(),
-      };
-
+      const categoryData = { name: formData.name.trim(), description: formData.description.trim() };
       if (editingCategory) {
         await updateCategory(editingCategory.id, categoryData);
         success(`✅ "${categoryData.name}" updated successfully!`);
@@ -134,12 +110,10 @@ const Categories = () => {
         await addCategory(categoryData);
         success(`✅ "${categoryData.name}" added successfully!`);
       }
-
       setShowForm(false);
       setEditingCategory(null);
       setFormData({ name: '', description: '', icon: '📦', color: '#1B5E20' });
       await loadCategories();
-
     } catch (err) {
       showError(err.message || 'Failed to save category');
     } finally {
@@ -170,7 +144,6 @@ const Categories = () => {
         </button>
       </div>
 
-      {/* Stats Bar */}
       <div className="stats-bar-modern">
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#e8f5e9' }}>
@@ -181,7 +154,6 @@ const Categories = () => {
             <span className="stat-label">Total Categories</span>
           </div>
         </div>
-
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#e3f2fd' }}>
             <span className="stat-icon">📦</span>
@@ -191,7 +163,6 @@ const Categories = () => {
             <span className="stat-label">Total Products</span>
           </div>
         </div>
-
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#e8f5e9' }}>
             <span className="stat-icon">✅</span>
@@ -201,7 +172,6 @@ const Categories = () => {
             <span className="stat-label">Active Categories</span>
           </div>
         </div>
-
         <div className="stat-card">
           <div className="stat-icon-wrapper" style={{ background: '#fff3e0' }}>
             <span className="stat-icon">📭</span>
@@ -213,7 +183,6 @@ const Categories = () => {
         </div>
       </div>
 
-      {/* Search Bar */}
       <div className="search-bar">
         <span className="search-icon">🔍</span>
         <input
@@ -227,19 +196,12 @@ const Categories = () => {
         )}
       </div>
 
-      {/* Add/Edit Form Modal */}
       {showForm && (
         <div className="form-overlay">
           <div className="form-card">
             <div className="form-header">
               <h3>{editingCategory ? '✏️ Edit Category' : '➕ Add New Category'}</h3>
-              <button
-                className="close-btn"
-                onClick={() => setShowForm(false)}
-                disabled={submitting}
-              >
-                ✕
-              </button>
+              <button className="close-btn" onClick={() => setShowForm(false)} disabled={submitting}>✕</button>
             </div>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
@@ -254,7 +216,6 @@ const Categories = () => {
                   maxLength={50}
                 />
               </div>
-
               <div className="form-group">
                 <label>Description</label>
                 <textarea
@@ -266,21 +227,9 @@ const Categories = () => {
                   maxLength={200}
                 />
               </div>
-
               <div className="form-actions">
-                <button
-                  type="button"
-                  className="btn-cancel"
-                  onClick={() => setShowForm(false)}
-                  disabled={submitting}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn-submit"
-                  disabled={submitting}
-                >
+                <button type="button" className="btn-cancel" onClick={() => setShowForm(false)} disabled={submitting}>Cancel</button>
+                <button type="submit" className="btn-submit" disabled={submitting}>
                   {submitting ? 'Saving...' : (editingCategory ? 'Update Category' : 'Add Category')}
                 </button>
               </div>
@@ -289,7 +238,6 @@ const Categories = () => {
         </div>
       )}
 
-      {/* Categories Grid */}
       {filteredCategories.length === 0 ? (
         <div className="empty-state">
           <span className="empty-icon">🏷️</span>
@@ -316,14 +264,13 @@ const Categories = () => {
                   >
                     {category.count} products
                   </span>
-                  <span className="category-date">
-                    {category.createdAt ? new Date(category.createdAt).toLocaleDateString() : ''}
-                  </span>
                 </div>
               </div>
               <div className="category-actions">
                 <button className="btn-edit" onClick={() => handleEdit(category)}>✏️</button>
-                <button className="btn-delete" onClick={() => handleDelete(category)}>🗑️</button>
+                {isAdmin && (
+                  <button className="btn-delete" onClick={() => handleDelete(category)}>🗑️</button>
+                )}
               </div>
             </div>
           ))}

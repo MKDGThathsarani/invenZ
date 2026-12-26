@@ -1,16 +1,17 @@
 // src/components/orders/PurchaseOrderList.jsx
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import './PurchaseOrderList.css';
 
 const PurchaseOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'manager';
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
 
   const statusColors = {
-    pending: 'warning',
-    approved: 'info',
-    received: 'success',
-    cancelled: 'danger'
+    pending: 'warning', approved: 'info', received: 'success', cancelled: 'danger'
   };
 
   const normalizedOrders = orders.map(order => ({
@@ -92,7 +93,9 @@ const PurchaseOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
                     <div className="action-buttons">
                       <button className="btn-view" onClick={() => onView?.(order.raw)}>👁️</button>
                       <button className="btn-edit" onClick={() => onEdit?.(order.raw)}>✏️</button>
-                      <button className="btn-delete" onClick={() => onDelete?.(order.raw)}>🗑️</button>
+                      {isAdmin && (
+                        <button className="btn-delete" onClick={() => onDelete?.(order.raw)}>🗑️</button>
+                      )}
                     </div>
                   </td>
                 </tr>

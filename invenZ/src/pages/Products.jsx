@@ -3,12 +3,16 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProduct } from '../context/ProductContext';
 import { useNotification } from '../context/NotificationContext';
+import { useAuth } from '../context/AuthContext';
 import './Products.css';
 
 const Products = () => {
   const navigate = useNavigate();
   const { success, error: showError } = useNotification();
   const { products, loading, loadProducts, deleteProduct } = useProduct();
+  const { currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'manager';
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [categories, setCategories] = useState([]);
@@ -16,7 +20,6 @@ const Products = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load products from Context
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -30,11 +33,9 @@ const Products = () => {
         setIsLoading(false);
       }
     };
-    
     fetchProducts();
   }, []);
 
-  // Extract categories from products
   useEffect(() => {
     const uniqueCategories = [...new Set(products.map(p => p.category).filter(Boolean))];
     setCategories(uniqueCategories);
@@ -42,22 +43,20 @@ const Products = () => {
 
   const handleDelete = async (product) => {
     if (!window.confirm(`Are you sure you want to delete "${product.name}"?`)) return;
-    
     try {
       await deleteProduct(product.id);
       success(`✅ "${product.name}" has been deleted successfully`);
-      await loadProducts(); // Reload products
+      await loadProducts();
     } catch (error) {
       console.error('❌ Error deleting product:', error);
       showError('Failed to delete product');
     }
   };
 
-  // Filter and Sort Products
   const filteredProducts = products
     .filter(product => {
       const matchesSearch = product.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           product.sku?.toLowerCase().includes(searchTerm.toLowerCase());
+        product.sku?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
       return matchesSearch && matchesCategory;
     })
@@ -70,12 +69,10 @@ const Products = () => {
       }
     });
 
-  // Get stock status
   const getStockStatus = (product) => {
     const current = product.currentStock || 0;
     const min = product.minStock || 5;
     const ratio = current / min;
-    
     if (current <= 0) return { label: 'Out of Stock', className: 'out-of-stock', icon: '🚫' };
     if (ratio <= 0.5) return { label: 'Critical', className: 'critical', icon: '🔴' };
     if (ratio <= 1) return { label: 'Low Stock', className: 'low-stock', icon: '🟡' };
@@ -83,7 +80,6 @@ const Products = () => {
     return { label: 'In Stock', className: 'in-stock', icon: '🟢' };
   };
 
-  // Calculate stats
   const totalCount = products.length;
   const lowStockCount = products.filter(p => (p.currentStock || 0) <= (p.minStock || 0)).length;
   const outOfStockCount = products.filter(p => (p.currentStock || 0) === 0).length;
@@ -99,7 +95,6 @@ const Products = () => {
 
   return (
     <div className="products-page-modern">
-      {/* Page Header */}
       <div className="page-header-modern">
         <div>
           <h1>📦 Products</h1>
@@ -110,7 +105,6 @@ const Products = () => {
         </button>
       </div>
 
-      {/* Stats Bar */}
       <div className="stats-bar-modern">
         <div className="stat-item">
           <span className="stat-number">{totalCount}</span>
@@ -130,7 +124,6 @@ const Products = () => {
         </div>
       </div>
 
-      {/* Filters */}
       <div className="filters-modern">
         <div className="search-box-modern">
           <span className="search-icon">🔍</span>
@@ -153,9 +146,7 @@ const Products = () => {
           >
             <option value="all">All Categories</option>
             {categories.map(category => (
-              <option key={category} value={category}>
-                {category}
-              </option>
+              <option key={category} value={category}>{category}</option>
             ))}
           </select>
 
@@ -170,48 +161,38 @@ const Products = () => {
           </select>
 
           <div className="view-toggle">
-            <button 
+            <button
               className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
               onClick={() => setViewMode('grid')}
               title="Grid View"
-            >
-              ⊞
-            </button>
-            <button 
+            >⊞</button>
+            <button
               className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
               onClick={() => setViewMode('list')}
               title="List View"
-            >
-              ☰
-            </button>
+            >☰</button>
           </div>
 
-          <button className="btn-refresh-modern" onClick={() => loadProducts()} title="Refresh">
-            🔄
-          </button>
+          <button className="btn-refresh-modern" onClick={() => loadProducts()} title="Refresh">🔄</button>
         </div>
       </div>
 
-      {/* Results Count */}
       <div className="results-count">
         Showing <strong>{filteredProducts.length}</strong> of <strong>{products.length}</strong> products
       </div>
 
-      {/* Products Grid/List */}
       {filteredProducts.length === 0 ? (
         <div className="empty-state-modern">
           <span className="empty-icon">📭</span>
           <h3>No products found</h3>
           <p>Try adjusting your filters or add a new product</p>
-          <button className="btn-add-modern" onClick={() => navigate('/products/add')}>
-            + Add Product
-          </button>
+          <button className="btn-add-modern" onClick={() => navigate('/products/add')}>+ Add Product</button>
         </div>
       ) : (
         <div className={`products-container ${viewMode}`}>
           {filteredProducts.map((product) => {
             const stockStatus = getStockStatus(product);
-            
+
             if (viewMode === 'list') {
               return (
                 <div key={product.id} className="product-list-item">
@@ -230,36 +211,19 @@ const Products = () => {
                     </div>
                   </div>
                   <div className="list-item-actions">
-                    <button 
-                      className="btn-view" 
-                      onClick={() => navigate(`/products/${product.id}`)}
-                      title="View Details"
-                    >
-                      👁️
-                    </button>
-                    <button 
-                      className="btn-edit" 
-                      onClick={() => navigate(`/products/edit/${product.id}`)}
-                      title="Edit"
-                    >
-                      ✏️
-                    </button>
-                    <button 
-                      className="btn-delete" 
-                      onClick={() => handleDelete(product)}
-                      title="Delete"
-                    >
-                      🗑️
-                    </button>
+                    <button className="btn-view" onClick={() => navigate(`/products/${product.id}`)} title="View Details">👁️</button>
+                    <button className="btn-edit" onClick={() => navigate(`/products/edit/${product.id}`)} title="Edit">✏️</button>
+                    {isAdmin && (
+                      <button className="btn-delete" onClick={() => handleDelete(product)} title="Delete">🗑️</button>
+                    )}
                   </div>
                 </div>
               );
             }
 
-            // Grid View
             return (
-              <div 
-                key={product.id} 
+              <div
+                key={product.id}
                 className="product-card-modern"
                 onClick={() => navigate(`/products/${product.id}`)}
               >
@@ -273,18 +237,16 @@ const Products = () => {
                   <h4 className="product-name">{product.name}</h4>
                   <p className="product-sku">SKU: {product.sku}</p>
                   <p className="product-category">{product.category}</p>
-                  
                   <div className="card-pricing">
                     <span className="selling-price">Rs. {product.sellingPrice?.toLocaleString() || '0'}</span>
                     <span className="purchase-price">Cost: Rs. {product.purchasePrice?.toLocaleString() || '0'}</span>
                   </div>
-
                   <div className="card-stock">
                     <div className="stock-bar">
-                      <div 
+                      <div
                         className={`stock-fill ${stockStatus.className}`}
-                        style={{ 
-                          width: `${Math.min(((product.currentStock || 0) / (product.maxStock || 100)) * 100, 100)}%` 
+                        style={{
+                          width: `${Math.min(((product.currentStock || 0) / (product.maxStock || 100)) * 100, 100)}%`
                         }}
                       />
                     </div>
@@ -294,27 +256,11 @@ const Products = () => {
                   </div>
                 </div>
                 <div className="card-actions" onClick={(e) => e.stopPropagation()}>
-                  <button 
-                    className="btn-view" 
-                    onClick={() => navigate(`/products/${product.id}`)}
-                    title="View Details"
-                  >
-                    👁️
-                  </button>
-                  <button 
-                    className="btn-edit" 
-                    onClick={() => navigate(`/products/edit/${product.id}`)}
-                    title="Edit"
-                  >
-                    ✏️
-                  </button>
-                  <button 
-                    className="btn-delete" 
-                    onClick={() => handleDelete(product)}
-                    title="Delete"
-                  >
-                    🗑️
-                  </button>
+                  <button className="btn-view" onClick={() => navigate(`/products/${product.id}`)} title="View Details">👁️</button>
+                  <button className="btn-edit" onClick={() => navigate(`/products/edit/${product.id}`)} title="Edit">✏️</button>
+                  {isAdmin && (
+                    <button className="btn-delete" onClick={() => handleDelete(product)} title="Delete">🗑️</button>
+                  )}
                 </div>
               </div>
             );
