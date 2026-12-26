@@ -12,7 +12,7 @@ const AddProduct = () => {
   const navigate = useNavigate();
   const { createProduct } = useProduct();
   const { suppliers: suppliersFromContext = [] } = useSupplier();
-  const { success, error: showError } = useNotification();
+  const { error: showError } = useNotification();
 
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -83,7 +83,7 @@ const AddProduct = () => {
       };
 
       await createProduct(productData);
-      success('Product added successfully! 🎉');
+      // ✅ ProductContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
       navigate('/products');
     } catch (err) {
       console.error('Add product error:', err);
