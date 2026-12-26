@@ -1,4 +1,4 @@
-// src/components/layout/Header.jsx - COMPLETE WITH NOTIFICATIONS & USER DROPDOWN
+// src/components/layout/Header.jsx
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -6,11 +6,11 @@ import './Header.css';
 
 const Header = () => {
   const navigate = useNavigate();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { currentUser, isAuthenticated, logout } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  
+
   // Notifications Data
   const [notifications, setNotifications] = useState([
     { 
@@ -60,7 +60,6 @@ const Header = () => {
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
-  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
@@ -70,7 +69,6 @@ const Header = () => {
         setShowProfileMenu(false);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
@@ -88,10 +86,8 @@ const Header = () => {
     navigate('/login');
   };
 
-  // Handle notification click
   const handleNotificationClick = () => {
     setShowNotifications(!showNotifications);
-    // Mark all as read when opened
     if (!showNotifications) {
       setNotifications(prev => 
         prev.map(notif => ({ ...notif, read: true }))
@@ -99,16 +95,13 @@ const Header = () => {
     }
   };
 
-  // Handle notification item click
   const handleNotificationItemClick = (notification) => {
-    console.log('Notification clicked:', notification);
     setShowNotifications(false);
     if (notification.path) {
       navigate(notification.path);
     }
   };
 
-  // Mark single notification as read
   const markAsRead = (id) => {
     setNotifications(prev =>
       prev.map(notif =>
@@ -117,13 +110,11 @@ const Header = () => {
     );
   };
 
-  // Clear all notifications
   const clearAllNotifications = () => {
     setNotifications([]);
     setShowNotifications(false);
   };
 
-  // Handle profile click
   const handleProfileClick = () => {
     setShowProfileMenu(!showProfileMenu);
   };
@@ -133,7 +124,6 @@ const Header = () => {
     navigate(path);
   };
 
-  // Get notification icon based on type
   const getNotificationIcon = (type) => {
     switch(type) {
       case 'success': return '✅';
@@ -146,14 +136,12 @@ const Header = () => {
   return (
     <header className="header-modern">
       <div className="header-container-modern">
-        {/* ========== BRAND ========== */}
         <div className="header-brand-modern" onClick={() => navigate('/')}>
           <span className="brand-icon-modern">🌿</span>
           <span className="brand-name-modern">Inven<span>Z</span></span>
           <span className="brand-tagline-modern">Smart Inventory</span>
         </div>
 
-        {/* ========== SEARCH ========== */}
         <form className="header-search-modern" onSubmit={handleSearch}>
           <span className="search-icon-modern">🔍</span>
           <input
@@ -166,9 +154,7 @@ const Header = () => {
           <button type="submit" className="search-btn-modern">Search</button>
         </form>
 
-        {/* ========== ACTIONS ========== */}
         <div className="header-actions-modern">
-          {/* ===== NOTIFICATIONS ===== */}
           <div className="notification-wrapper" ref={notificationRef}>
             <button 
               className="notification-btn-modern"
@@ -181,18 +167,12 @@ const Header = () => {
               )}
             </button>
 
-            {/* Notification Dropdown */}
             {showNotifications && (
               <div className="notification-dropdown">
                 <div className="notification-header">
                   <span className="notification-title">Notifications</span>
                   {notifications.length > 0 && (
-                    <button 
-                      className="clear-all-btn"
-                      onClick={clearAllNotifications}
-                    >
-                      Clear All
-                    </button>
+                    <button className="clear-all-btn" onClick={clearAllNotifications}>Clear All</button>
                   )}
                 </div>
 
@@ -210,16 +190,10 @@ const Header = () => {
                         <div className="notification-content">
                           <div className="notification-item-title">
                             {notification.title}
-                            {!notification.read && (
-                              <span className="unread-dot">●</span>
-                            )}
+                            {!notification.read && <span className="unread-dot">●</span>}
                           </div>
-                          <div className="notification-item-message">
-                            {notification.message}
-                          </div>
-                          <div className="notification-item-time">
-                            {notification.time}
-                          </div>
+                          <div className="notification-item-message">{notification.message}</div>
+                          <div className="notification-item-time">{notification.time}</div>
                         </div>
                         {!notification.read && (
                           <button 
@@ -228,9 +202,7 @@ const Header = () => {
                               e.stopPropagation();
                               markAsRead(notification.id);
                             }}
-                          >
-                            ✓
-                          </button>
+                          >✓</button>
                         )}
                       </div>
                     ))}
@@ -246,38 +218,33 @@ const Header = () => {
             )}
           </div>
 
-          {/* ===== USER PROFILE / LOGIN ===== */}
           {isAuthenticated ? (
             <div className="user-profile-wrapper" ref={profileRef}>
-              <div 
-                className="user-profile-modern"
-                onClick={handleProfileClick}
-              >
+              <div className="user-profile-modern" onClick={handleProfileClick}>
                 <img
-                  src={`https://ui-avatars.com/api/?name=${user?.name || 'Admin'}&background=1B5E20&color=fff&bold=true&size=40`}
+                  src={`https://ui-avatars.com/api/?name=${currentUser?.name || 'User'}&background=1B5E20&color=fff&bold=true&size=40`}
                   alt="User"
                   className="user-avatar-modern"
                 />
                 <div className="user-info-modern">
-                  <span className="user-name-modern">{user?.name || 'Admin'}</span>
-                  <span className="user-role-modern">{user?.role || 'Administrator'}</span>
+                  <span className="user-name-modern">{currentUser?.name || 'User'}</span>
+                  <span className="user-role-modern">{currentUser?.role || 'staff'}</span>
                 </div>
                 <span className="dropdown-arrow">▼</span>
               </div>
 
-              {/* Profile Dropdown Menu */}
               {showProfileMenu && (
                 <div className="profile-dropdown">
                   <div className="profile-dropdown-header">
                     <img
-                      src={`https://ui-avatars.com/api/?name=${user?.name || 'Admin'}&background=1B5E20&color=fff&bold=true&size=60`}
+                      src={`https://ui-avatars.com/api/?name=${currentUser?.name || 'User'}&background=1B5E20&color=fff&bold=true&size=60`}
                       alt="User"
                       className="profile-dropdown-avatar"
                     />
                     <div className="profile-dropdown-info">
-                      <div className="profile-dropdown-name">{user?.name || 'Admin'}</div>
-                      <div className="profile-dropdown-email">{user?.email || 'admin@invenz.com'}</div>
-                      <span className="profile-dropdown-role">{user?.role || 'Administrator'}</span>
+                      <div className="profile-dropdown-name">{currentUser?.name || 'User'}</div>
+                      <div className="profile-dropdown-email">{currentUser?.email || ''}</div>
+                      <span className="profile-dropdown-role">{currentUser?.role || 'staff'}</span>
                     </div>
                   </div>
 
@@ -288,12 +255,11 @@ const Header = () => {
                     >
                       <span className="menu-icon">⚙️</span>
                       Settings
-                      <span className="menu-shortcut">⌘S</span>
                     </button>
 
                     <button 
                       className="profile-menu-item"
-                      onClick={() => handleProfileNavigation('/profile')}
+                      onClick={() => handleProfileNavigation('/settings/profile')}
                     >
                       <span className="menu-icon">👤</span>
                       My Profile
@@ -323,7 +289,6 @@ const Header = () => {
                     >
                       <span className="menu-icon">🚪</span>
                       Logout
-                      <span className="menu-shortcut">⌘Q</span>
                     </button>
                   </div>
                 </div>
