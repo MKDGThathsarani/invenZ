@@ -1,4 +1,4 @@
-// src/pages/Login.jsx - WITH ATTRACTIVE ERROR MESSAGES & DEMO USERS
+// src/pages/Login.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -12,8 +12,8 @@ const Login = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [showDemoUsers, setShowDemoUsers] = useState(false);
-  
-  const { login, users } = useAuth();  // ✅ users comes from AuthContext
+
+  const { login, users } = useAuth();
   const { error: showError, success } = useNotification();
   const navigate = useNavigate();
 
@@ -30,7 +30,7 @@ const Login = () => {
 
   const handleBlur = (field) => {
     setTouched({ ...touched, [field]: true });
-    
+
     if (field === 'email' && email && !validateEmail(email)) {
       setFieldErrors({ ...fieldErrors, email: 'Please enter a valid email address' });
     } else if (field === 'email' && email && validateEmail(email)) {
@@ -67,7 +67,6 @@ const Login = () => {
     }
   };
 
-  // Get user-friendly error messages
   const getErrorMessage = (error) => {
     const errorMap = {
       'auth/user-not-found': '❌ No account found with this email address. Please check or create a new account.',
@@ -91,14 +90,14 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const errors = {};
     if (!email) {
       errors.email = 'Email address is required';
     } else if (!validateEmail(email)) {
       errors.email = 'Please enter a valid email address';
     }
-    
+
     if (!password) {
       errors.password = 'Password is required';
     } else if (!validatePassword(password)) {
@@ -115,12 +114,16 @@ const Login = () => {
       setLoading(true);
       const response = await login(email, password);
       success(response.message || 'Login successful! 🎉');
-      navigate('/');
+
+      // ✅ Delay navigate — state updates complete වෙන්න
+      setTimeout(() => {
+        navigate('/');
+      }, 100);
     } catch (err) {
       const errorMessage = getErrorMessage(err.message);
       showError(errorMessage);
       setTouched({ email: true, password: true });
-      
+
       if (err.message.includes('email') || err.message.includes('user')) {
         setFieldErrors((prev) => ({ ...prev, email: errorMessage }));
       } else if (err.message.includes('password')) {
@@ -137,8 +140,7 @@ const Login = () => {
     setEmail(userEmail);
     setPassword(userPassword);
     setShowDemoUsers(false);
-    
-    // Auto submit after filling
+
     setTimeout(() => {
       const form = document.querySelector('form');
       if (form) {
@@ -237,9 +239,8 @@ const Login = () => {
           </button>
         </form>
 
-        {/* ✅ DEMO USERS SECTION */}
         <div className="demo-section">
-          <button 
+          <button
             type="button"
             className={`demo-toggle ${showDemoUsers ? 'active' : ''}`}
             onClick={() => setShowDemoUsers(!showDemoUsers)}
@@ -248,7 +249,7 @@ const Login = () => {
             {showDemoUsers ? 'Hide Demo Users' : 'Show Demo Users'}
             <span className="demo-toggle-arrow">{showDemoUsers ? '▲' : '▼'}</span>
           </button>
-          
+
           {showDemoUsers && users && users.length > 0 && (
             <div className="demo-users-container">
               <div className="demo-header">
@@ -256,16 +257,16 @@ const Login = () => {
                 <span className="demo-header-text">Quick Login with Demo Accounts</span>
               </div>
               <p className="demo-subtitle">Click any user to auto-login instantly</p>
-              
+
               {users.map((user) => (
-                <div 
+                <div
                   key={user.id}
                   className="demo-user-card"
                   onClick={() => fillCredentials(user.email, user.password)}
                 >
                   <div className="demo-user-avatar">
-                    <img 
-                      src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1B5E20&color=fff&bold=true&size=40`} 
+                    <img
+                      src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1B5E20&color=fff&bold=true&size=40`}
                       alt={user.name}
                     />
                   </div>
