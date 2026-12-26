@@ -92,15 +92,14 @@ const getDashboardStats = async (req, res) => {
       ORDER BY count DESC
     `);
 
-    // Monthly sales (last 6 months) for chart
+    // ✅ Monthly sales (last 6 months) — ALL orders (pending + completed)
     const [monthlySales] = await pool.execute(`
       SELECT
         DATE_FORMAT(order_date, '%Y-%m') AS month,
         COUNT(*) AS count,
         COALESCE(SUM(total_amount), 0) AS amount
       FROM sales_orders
-      WHERE status = 'completed'
-        AND order_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+      WHERE order_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
       GROUP BY DATE_FORMAT(order_date, '%Y-%m')
       ORDER BY month ASC
     `);
