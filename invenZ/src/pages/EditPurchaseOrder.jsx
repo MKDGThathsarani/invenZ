@@ -15,7 +15,7 @@ const EditPurchaseOrder = () => {
   const { getPurchaseOrder, updatePurchaseOrder } = useOrder();
   const { suppliers: suppliersFromContext = [] } = useSupplier();
   const { products = [], loadProducts } = useProduct();
-  const { success, error } = useNotification();
+  const { error } = useNotification();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -67,7 +67,7 @@ const EditPurchaseOrder = () => {
       };
 
       await updatePurchaseOrder(id, orderData);
-      success('Purchase order updated successfully!');
+      // ✅ OrderContext එකෙන් success message එන නිසා මෙතන call කරන්න එපා
       navigate('/orders/purchase');
     } catch (err) {
       error(err.message || 'Failed to update purchase order');
