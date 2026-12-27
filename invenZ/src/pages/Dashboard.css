@@ -1,5 +1,4 @@
-/* src/pages/Dashboard.css - PREMIUM DESIGN */
-/* Color Theme: Forest & Gold */
+/* src/pages/Dashboard.css */
 
 :root {
   --primary: #1B5E20;
@@ -16,9 +15,7 @@
   --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ============================================
-   LOADER
-   ============================================ */
+/* LOADER */
 .loader-container {
   display: flex;
   flex-direction: column;
@@ -47,18 +44,14 @@
   font-size: 0.95rem;
 }
 
-/* ============================================
-   DASHBOARD PREMIUM
-   ============================================ */
+/* DASHBOARD PREMIUM */
 .dashboard-premium {
   max-width: 1400px;
   margin: 0 auto;
   padding: 20px;
 }
 
-/* ============================================
-   HERO SECTION
-   ============================================ */
+/* HERO SECTION */
 .hero-section {
   background: linear-gradient(135deg, var(--primary), var(--secondary));
   border-radius: var(--radius);
@@ -159,9 +152,7 @@
   backdrop-filter: blur(10px);
 }
 
-/* ============================================
-   STATS GRID PREMIUM
-   ============================================ */
+/* STATS GRID PREMIUM */
 .stats-grid-premium {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -179,6 +170,7 @@
   align-items: center;
   gap: 16px;
   transition: var(--transition);
+  min-width: 0;
 }
 
 .stat-card-premium:hover {
@@ -199,13 +191,22 @@
 
 .stat-content {
   flex: 1;
+  min-width: 0;
 }
 
 .stat-value {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ✅ Total Value card — smaller font for long numbers */
+.stat-card-premium:nth-child(4) .stat-value {
+  font-size: 1.2rem;
 }
 
 .stat-label {
@@ -222,9 +223,7 @@
   margin-top: 2px;
 }
 
-/* ============================================
-   MAIN GRID PREMIUM
-   ============================================ */
+/* MAIN GRID PREMIUM */
 .main-grid-premium {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -232,9 +231,7 @@
   margin-bottom: 28px;
 }
 
-/* ============================================
-   WELCOME CARD PREMIUM
-   ============================================ */
+/* WELCOME CARD PREMIUM */
 .welcome-card-premium {
   background: var(--white);
   padding: 28px;
@@ -255,9 +252,7 @@
   margin: 0 0 20px 0;
 }
 
-/* ============================================
-   QUICK ACTIONS PREMIUM
-   ============================================ */
+/* QUICK ACTIONS PREMIUM */
 .quick-actions-premium h3 {
   font-size: 1rem;
   font-weight: 600;
@@ -294,9 +289,7 @@
   font-size: 1.3rem;
 }
 
-/* ============================================
-   ALERTS CARD PREMIUM
-   ============================================ */
+/* ALERTS CARD PREMIUM */
 .alerts-card-premium {
   background: var(--white);
   padding: 24px;
@@ -357,10 +350,12 @@
   font-weight: 400 !important;
 }
 
+/* ✅ FIX: Alert item — text overflow + button space */
 .alert-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 12px 14px;
   border-radius: 10px;
   background: #f8faf8;
@@ -373,33 +368,43 @@
 }
 
 .alert-name {
-  font-weight: 500;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .alert-stock {
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   color: var(--danger);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .alert-order-btn {
-  padding: 4px 16px;
+  padding: 5px 12px;
   background: var(--primary);
   color: var(--white);
   border: none;
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   transition: var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .alert-order-btn:hover {
   background: #0D3B12;
 }
 
-/* ============================================
-   FEATURES SECTION PREMIUM
-   ============================================ */
+/* FEATURES SECTION PREMIUM */
 .features-section-premium {
   background: var(--white);
   padding: 32px;
@@ -489,9 +494,7 @@
   transform: translateY(0);
 }
 
-/* ============================================
-   DASHBOARD FOOTER
-   ============================================ */
+/* DASHBOARD FOOTER */
 .dashboard-footer {
   text-align: center;
   padding: 20px 0 8px 0;
@@ -503,14 +506,11 @@
   margin: 0;
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
+/* RESPONSIVE */
 @media (max-width: 1200px) {
   .stats-grid-premium {
     grid-template-columns: repeat(2, 1fr);
   }
-  
   .features-grid-premium {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -526,51 +526,40 @@
   .dashboard-premium {
     padding: 12px;
   }
-  
   .hero-section {
     padding: 24px 20px;
     flex-direction: column;
     align-items: flex-start;
   }
-  
   .hero-content h1 {
     font-size: 1.4rem;
   }
-  
   .hero-stats-mini {
     flex-wrap: wrap;
   }
-  
   .hero-date {
     width: 100%;
     text-align: center;
   }
-  
   .stats-grid-premium {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  
   .stat-card-premium {
     padding: 16px;
   }
-  
   .stat-value {
     font-size: 1.3rem;
   }
-  
   .action-grid-premium {
     grid-template-columns: 1fr 1fr;
   }
-  
   .features-grid-premium {
     grid-template-columns: 1fr 1fr;
   }
-  
   .features-section-premium {
     padding: 20px;
   }
-  
   .welcome-card-premium {
     padding: 20px;
   }
@@ -580,11 +569,9 @@
   .stats-grid-premium {
     grid-template-columns: 1fr;
   }
-  
   .action-grid-premium {
     grid-template-columns: 1fr;
   }
-  
   .features-grid-premium {
     grid-template-columns: 1fr;
   }
