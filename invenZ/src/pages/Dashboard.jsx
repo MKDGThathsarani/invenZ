@@ -1,4 +1,4 @@
-// src/pages/Dashboard.jsx - UPDATED VERSION
+// src/pages/Dashboard.jsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProduct } from '../context/ProductContext';
@@ -36,9 +36,14 @@ const Dashboard = () => {
     loadData();
   }, []);
 
-  // ============================================
-  // ACTION HANDLERS
-  // ============================================
+  // ✅ Format large currency
+  const formatCurrency = (amount) => {
+    const num = parseFloat(amount) || 0;
+    if (num >= 10000000) return `Rs. ${(num / 10000000).toFixed(2)} Cr`;
+    if (num >= 100000) return `Rs. ${(num / 100000).toFixed(2)} L`;
+    if (num >= 1000) return `Rs. ${(num / 1000).toFixed(1)}K`;
+    return `Rs. ${num.toLocaleString()}`;
+  };
 
   const handleAddProduct = () => navigate('/products/add');
   const handleImportData = () => {
@@ -57,17 +62,11 @@ const Dashboard = () => {
   const handleExportReport = () => navigate('/reports');
   const handleLowStockAlert = () => navigate('/stock');
 
-  // ============================================
-  // FEATURE CLICK HANDLERS - UPDATED ✅
-  // ============================================
-
   const handleFeatureClick = (feature) => {
-    // If feature is 'dashboard', navigate to '/dashboard'
     if (feature === 'dashboard') {
-      navigate('/dashboard'); // Dashboard Page එකටම යයි (Reload වගේ)
+      navigate('/dashboard');
       return;
     }
-    
     const paths = {
       products: '/products',
       suppliers: '/suppliers',
@@ -79,35 +78,35 @@ const Dashboard = () => {
   };
 
   const stats = [
-    { 
-      icon: '📦', 
-      value: totalCount || 0, 
-      label: 'Total Products', 
-      change: '+12%', 
+    {
+      icon: '📦',
+      value: totalCount || 0,
+      label: 'Total Products',
+      change: '+12%',
       color: '#1B5E20',
       bg: '#E8F5E9'
     },
-    { 
-      icon: '⚠️', 
-      value: lowStockItems?.length || 0, 
-      label: 'Low Stock Items', 
-      change: '+5%', 
+    {
+      icon: '⚠️',
+      value: lowStockItems?.length || 0,
+      label: 'Low Stock Items',
+      change: '+5%',
       color: '#FF9800',
       bg: '#FFF3E0'
     },
-    { 
-      icon: '🏢', 
-      value: suppliers?.length || 0, 
-      label: 'Suppliers', 
-      change: '+2', 
+    {
+      icon: '🏢',
+      value: suppliers?.length || 0,
+      label: 'Suppliers',
+      change: '+2',
       color: '#2E7D32',
       bg: '#E8F5E9'
     },
-    { 
-      icon: '💰', 
-      value: `Rs. ${stockOverview?.totalValue?.toLocaleString() || '0'}`, 
-      label: 'Total Value', 
-      change: '+8%', 
+    {
+      icon: '💰',
+      value: formatCurrency(stockOverview?.totalValue || 0),
+      label: 'Total Value',
+      change: '+8%',
       color: '#4CAF50',
       bg: '#E8F5E9'
     }
@@ -140,7 +139,6 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-premium">
-      {/* Hero Section with Brand */}
       <div className="hero-section">
         <div className="hero-content">
           <div className="brand-badge">
@@ -160,7 +158,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Stats Grid */}
       <div className="stats-grid-premium">
         {stats.map((stat, index) => (
           <div key={index} className="stat-card-premium" style={{ borderColor: stat.color }}>
@@ -176,21 +173,19 @@ const Dashboard = () => {
         ))}
       </div>
 
-      {/* Main Grid */}
       <div className="main-grid-premium">
-        {/* Welcome & Quick Actions */}
         <div className="welcome-card-premium">
           <h2>👋 Welcome to InvenZ!</h2>
           <p>
-            Your all-in-one inventory management solution. 
+            Your all-in-one inventory management solution.
             Track products, manage suppliers, and monitor stock levels in real-time.
           </p>
-          
+
           <div className="quick-actions-premium">
             <h3>⚡ Quick Actions</h3>
             <div className="action-grid-premium">
               {quickActions.map((action, index) => (
-                <button 
+                <button
                   key={index}
                   className="action-btn-premium"
                   style={{ background: action.color }}
@@ -204,7 +199,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Low Stock Alerts */}
         <div className="alerts-card-premium">
           <div className="alerts-header">
             <span className="alerts-icon">⚠️</span>
@@ -231,7 +225,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Features Section */}
       <div className="features-section-premium">
         <div className="features-header">
           <h3>✨ Key Features</h3>
@@ -239,7 +232,7 @@ const Dashboard = () => {
         </div>
         <div className="features-grid-premium">
           {features.map((feature) => (
-            <div 
+            <div
               key={feature.id}
               className="feature-card-premium"
               onClick={() => handleFeatureClick(feature.id)}
@@ -257,7 +250,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Footer Note */}
       <div className="dashboard-footer">
         <p>🌿 InvenZ — Smart Inventory Management for Sri Lankan Businesses</p>
       </div>
