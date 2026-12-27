@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useProduct } from '../context/ProductContext';
 import { useNotification } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
+import { formatCurrency } from '../utils/formatter';
 import './Products.css';
 
 const Products = () => {
@@ -204,7 +205,7 @@ const Products = () => {
                     </div>
                     <div className="list-item-details">
                       <span className="list-item-category">{product.category}</span>
-                      <span className="list-item-price">Rs. {product.sellingPrice?.toLocaleString() || '0'}</span>
+                      <span className="list-item-price">{formatCurrency(product.sellingPrice || 0)}</span>
                       <span className={`list-item-stock ${stockStatus.className}`}>
                         {stockStatus.icon} {product.currentStock || 0} left
                       </span>
@@ -238,8 +239,8 @@ const Products = () => {
                   <p className="product-sku">SKU: {product.sku}</p>
                   <p className="product-category">{product.category}</p>
                   <div className="card-pricing">
-                    <span className="selling-price">Rs. {product.sellingPrice?.toLocaleString() || '0'}</span>
-                    <span className="purchase-price">Cost: Rs. {product.purchasePrice?.toLocaleString() || '0'}</span>
+                    <span className="selling-price">{formatCurrency(product.sellingPrice || 0)}</span>
+                    <span className="purchase-price">Cost: {formatCurrency(product.purchasePrice || 0)}</span>
                   </div>
                   <div className="card-stock">
                     <div className="stock-bar">

@@ -1,6 +1,7 @@
 // src/pages/Charts.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import api from '../services/api';
+import { formatCurrency } from '../utils/formatter';
 import './Charts.css';
 
 const Charts = () => {
@@ -276,8 +277,6 @@ const Charts = () => {
 
   return (
     <div className="charts-page">
-      {/* ❌ Back to Dashboard button ඉවත් කරලා — Layout.jsx එකෙන් එනවා */}
-
       <div className="charts-header">
         <h1>📉 Charts & Analytics</h1>
         <p>Visualize your inventory data with interactive charts</p>
@@ -293,8 +292,8 @@ const Charts = () => {
             <canvas ref={salesChartRef} width="500" height="280" />
           </div>
           <div className="chart-footer">
-            <span>Total Sales: <strong>Rs. {totalSales.toLocaleString()}</strong></span>
-            <span>Avg: <strong>Rs. {avgSales.toLocaleString()}</strong></span>
+            <span>Total Sales: <strong>{formatCurrency(totalSales)}</strong></span>
+            <span>Avg: <strong>{formatCurrency(avgSales)}</strong></span>
           </div>
         </div>
 
@@ -333,7 +332,7 @@ const Charts = () => {
           <span className="summary-icon">💰</span>
           <div>
             <h4>Total Revenue</h4>
-            <p>Rs. {summary.totalRevenue.toLocaleString()}</p>
+            <p>{formatCurrency(summary.totalRevenue)}</p>
           </div>
         </div>
         <div className="summary-card">

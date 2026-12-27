@@ -1,4 +1,4 @@
-// src/pages/Dashboard.jsx - UPDATED VERSION
+// src/pages/Dashboard.jsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProduct } from '../context/ProductContext';
@@ -6,6 +6,7 @@ import { useSupplier } from '../context/SupplierContext';
 import { useStock } from '../context/StockContext';
 import { useOrder } from '../context/OrderContext';
 import { useNotification } from '../context/NotificationContext';
+import { formatCurrency } from '../utils/formatter';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -36,10 +37,6 @@ const Dashboard = () => {
     loadData();
   }, []);
 
-  // ============================================
-  // ACTION HANDLERS
-  // ============================================
-
   const handleAddProduct = () => navigate('/products/add');
   const handleImportData = () => {
     const fileInput = document.createElement('input');
@@ -57,57 +54,36 @@ const Dashboard = () => {
   const handleExportReport = () => navigate('/reports');
   const handleLowStockAlert = () => navigate('/stock');
 
-  // ============================================
-  // FEATURE CLICK HANDLERS - UPDATED ✅
-  // ============================================
-
-  const handleFeatureClick = (feature) => {
-    // If feature is 'dashboard', navigate to '/dashboard'
-    if (feature === 'dashboard') {
-      navigate('/dashboard'); // Dashboard Page එකටම යයි (Reload වගේ)
-      return;
-    }
-    
-    const paths = {
-      products: '/products',
-      suppliers: '/suppliers',
-      stock: '/stock',
-      orders: '/orders',
-      reports: '/reports'
-    };
-    navigate(paths[feature] || '/');
-  };
-
   const stats = [
-    { 
-      icon: '📦', 
-      value: totalCount || 0, 
-      label: 'Total Products', 
-      change: '+12%', 
+    {
+      icon: '📦',
+      value: totalCount || 0,
+      label: 'Total Products',
+      change: '+12%',
       color: '#1B5E20',
       bg: '#E8F5E9'
     },
-    { 
-      icon: '⚠️', 
-      value: lowStockItems?.length || 0, 
-      label: 'Low Stock Items', 
-      change: '+5%', 
+    {
+      icon: '⚠️',
+      value: lowStockItems?.length || 0,
+      label: 'Low Stock Items',
+      change: '+5%',
       color: '#FF9800',
       bg: '#FFF3E0'
     },
-    { 
-      icon: '🏢', 
-      value: suppliers?.length || 0, 
-      label: 'Suppliers', 
-      change: '+2', 
+    {
+      icon: '🏢',
+      value: suppliers?.length || 0,
+      label: 'Suppliers',
+      change: '+2',
       color: '#2E7D32',
       bg: '#E8F5E9'
     },
-    { 
-      icon: '💰', 
-      value: `Rs. ${stockOverview?.totalValue?.toLocaleString() || '0'}`, 
-      label: 'Total Value', 
-      change: '+8%', 
+    {
+      icon: '💰',
+      value: formatCurrency(stockOverview?.totalValue || 0),
+      label: 'Total Value',
+      change: '+8%',
       color: '#4CAF50',
       bg: '#E8F5E9'
     }
@@ -118,15 +94,6 @@ const Dashboard = () => {
     { icon: '📥', label: 'Import Data', color: '#2E7D32', action: handleImportData },
     { icon: '📤', label: 'Export Report', color: '#FF9800', action: handleExportReport },
     { icon: '⚠️', label: 'Low Stock Alert', color: '#F44336', action: handleLowStockAlert }
-  ];
-
-  const features = [
-    { id: 'dashboard', icon: '📊', title: 'Dashboard', description: 'Real-time insights & analytics', color: '#1B5E20' },
-    { id: 'products', icon: '📦', title: 'Products', description: 'Complete product management', color: '#2E7D32' },
-    { id: 'suppliers', icon: '🏢', title: 'Suppliers', description: 'Manage supplier relationships', color: '#4CAF50' },
-    { id: 'stock', icon: '📈', title: 'Stock', description: 'Real-time stock tracking', color: '#FF9800' },
-    { id: 'orders', icon: '🛒', title: 'Orders', description: 'Purchase & sales orders', color: '#1B5E20' },
-    { id: 'reports', icon: '📋', title: 'Reports', description: 'PDF & Excel reports', color: '#2E7D32' }
   ];
 
   if (loading) {
@@ -140,7 +107,7 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-premium">
-      {/* Hero Section with Brand */}
+      {/* HERO SECTION */}
       <div className="hero-section">
         <div className="hero-content">
           <div className="brand-badge">
@@ -160,7 +127,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Stats Grid */}
+      {/* STATS GRID */}
       <div className="stats-grid-premium">
         {stats.map((stat, index) => (
           <div key={index} className="stat-card-premium" style={{ borderColor: stat.color }}>
@@ -176,21 +143,21 @@ const Dashboard = () => {
         ))}
       </div>
 
-      {/* Main Grid */}
+      {/* MAIN GRID */}
       <div className="main-grid-premium">
         {/* Welcome & Quick Actions */}
         <div className="welcome-card-premium">
           <h2>👋 Welcome to InvenZ!</h2>
           <p>
-            Your all-in-one inventory management solution. 
+            Your all-in-one inventory management solution.
             Track products, manage suppliers, and monitor stock levels in real-time.
           </p>
-          
+
           <div className="quick-actions-premium">
             <h3>⚡ Quick Actions</h3>
             <div className="action-grid-premium">
               {quickActions.map((action, index) => (
-                <button 
+                <button
                   key={index}
                   className="action-btn-premium"
                   style={{ background: action.color }}
@@ -231,33 +198,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Features Section */}
-      <div className="features-section-premium">
-        <div className="features-header">
-          <h3>✨ Key Features</h3>
-          <p>Everything you need to manage your inventory efficiently</p>
-        </div>
-        <div className="features-grid-premium">
-          {features.map((feature) => (
-            <div 
-              key={feature.id}
-              className="feature-card-premium"
-              onClick={() => handleFeatureClick(feature.id)}
-            >
-              <div className="feature-icon-premium" style={{ background: feature.color + '15', color: feature.color }}>
-                {feature.icon}
-              </div>
-              <h4>{feature.title}</h4>
-              <p>{feature.description}</p>
-              <span className="feature-arrow">
-                {feature.id === 'dashboard' ? '🔄 Refresh Dashboard' : 'Explore →'}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Footer Note */}
+      {/* Footer */}
       <div className="dashboard-footer">
         <p>🌿 InvenZ — Smart Inventory Management for Sri Lankan Businesses</p>
       </div>

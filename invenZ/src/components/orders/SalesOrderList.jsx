@@ -1,6 +1,7 @@
 // src/components/orders/SalesOrderList.jsx
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { formatCurrency, formatDate } from '../../utils/formatter';
 import './SalesOrderList.css';
 
 const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
@@ -86,8 +87,8 @@ const SalesOrderList = ({ orders = [], onView, onEdit, onDelete }) => {
                 <tr key={order.id}>
                   <td className="order-number">{order.orderNumber}</td>
                   <td>{order.customer}</td>
-                  <td>{new Date(order.orderDate).toLocaleDateString()}</td>
-                  <td className="total-amount">Rs. {order.totalAmount.toLocaleString()}</td>
+                  <td>{formatDate(order.orderDate)}</td>
+                  <td className="total-amount">{formatCurrency(order.totalAmount)}</td>
                   <td>{getStatusBadge(order.status)}</td>
                   <td>
                     <div className="action-buttons">
