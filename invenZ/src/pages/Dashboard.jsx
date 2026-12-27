@@ -6,6 +6,7 @@ import { useSupplier } from '../context/SupplierContext';
 import { useStock } from '../context/StockContext';
 import { useOrder } from '../context/OrderContext';
 import { useNotification } from '../context/NotificationContext';
+import { formatCurrency } from '../utils/formatter';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -35,15 +36,6 @@ const Dashboard = () => {
     };
     loadData();
   }, []);
-
-  // ✅ Format large currency
-  const formatCurrency = (amount) => {
-    const num = parseFloat(amount) || 0;
-    if (num >= 10000000) return `Rs. ${(num / 10000000).toFixed(2)} Cr`;
-    if (num >= 100000) return `Rs. ${(num / 100000).toFixed(2)} L`;
-    if (num >= 1000) return `Rs. ${(num / 1000).toFixed(1)}K`;
-    return `Rs. ${num.toLocaleString()}`;
-  };
 
   const handleAddProduct = () => navigate('/products/add');
   const handleImportData = () => {
