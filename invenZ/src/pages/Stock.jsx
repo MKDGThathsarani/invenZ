@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../context/NotificationContext';
 import { getProducts, updateStock } from '../services/productService';
+import { formatCurrency } from '../utils/formatter';
 import './Stock.css';
 
 const Stock = () => {
@@ -96,14 +97,18 @@ const Stock = () => {
 
   return (
     <div className="stock-page">
-      {/* ❌ Back to Dashboard button ඉවත් කරලා — Layout.jsx එකෙන් එනවා */}
-
-      <div className="stock-actions">
+      {/* ✅ Header — Refresh button දකුණු පැත්තේ */}
+      <div className="page-header-stock">
+        <div>
+          <h1>📊 Stock</h1>
+          <p>Manage your stock levels</p>
+        </div>
         <button className="btn-refresh" onClick={loadProducts} disabled={loading}>
           🔄 Refresh
         </button>
       </div>
 
+      {/* ✅ Stats — කුඩා */}
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon" style={{ background: '#e8f5e9' }}>📦</div>
@@ -115,7 +120,7 @@ const Stock = () => {
         <div className="stat-card">
           <div className="stat-icon" style={{ background: '#e3f2fd' }}>💰</div>
           <div className="stat-info">
-            <span className="stat-number">Rs. {stats.totalValue.toLocaleString()}</span>
+            <span className="stat-number">{formatCurrency(stats.totalValue)}</span>
             <span className="stat-label">Total Value</span>
           </div>
         </div>
@@ -208,7 +213,7 @@ const Stock = () => {
                     </div>
                     <div className="list-item-details">
                       <span className="list-item-category">{product.category || 'Uncategorized'}</span>
-                      <span className="list-item-price">Rs. {product.purchasePrice?.toLocaleString() || '0'}</span>
+                      <span className="list-item-price">{formatCurrency(product.purchasePrice || 0)}</span>
                       <span className={`list-item-stock ${stockStatus.className}`}>
                         {stockStatus.icon} {product.currentStock || 0} units
                       </span>
@@ -263,7 +268,7 @@ const Stock = () => {
                     </div>
                     <div className="detail-item">
                       <span className="label">Price:</span>
-                      <span className="value">Rs. {product.purchasePrice?.toLocaleString() || '0'}</span>
+                      <span className="value">{formatCurrency(product.purchasePrice || 0)}</span>
                     </div>
                   </div>
 
