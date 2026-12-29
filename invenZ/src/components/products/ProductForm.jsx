@@ -10,14 +10,22 @@ const ProductForm = ({
   suppliers = [],
   loading = false
 }) => {
+  // Helper to format numbers to 2 decimal places
+  const formatPrice = (val) => {
+    if (val === '' || val === null || val === undefined) return '';
+    const num = parseFloat(val);
+    return isNaN(num) ? '' : num.toFixed(2);
+  };
+
   const [formData, setFormData] = useState({
     name: initialData?.name || '',
     sku: initialData?.sku || '',
     category: initialData?.category || '',
     supplier: initialData?.supplier || '',
     description: initialData?.description || '',
-    purchasePrice: initialData?.purchasePrice || '',
-    sellingPrice: initialData?.sellingPrice || '',
+    // Format initial prices if editing existing product
+    purchasePrice: initialData?.purchasePrice !== undefined ? formatPrice(initialData.purchasePrice) : '',
+    sellingPrice: initialData?.sellingPrice !== undefined ? formatPrice(initialData.sellingPrice) : '',
     currentStock: initialData?.currentStock || 0,
     minStock: initialData?.minStock || 5,
     maxStock: initialData?.maxStock || 100,
@@ -29,6 +37,20 @@ const ProductForm = ({
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Format to .00 when user leaves the price input (blur)
+  const handlePriceBlur = (e) => {
+    const { name, value } = e.target;
+    if (value === '') return;
+    
+    const num = parseFloat(value);
+    if (!isNaN(num)) {
+      setFormData(prev => ({
+        ...prev,
+        [name]: num.toFixed(2)
+      }));
+    }
   };
 
   const validate = () => {
@@ -140,7 +162,7 @@ const ProductForm = ({
       </div>
 
       <div className="form-grid">
-        {/* ✅ Purchase Price - typeable */}
+        {/* ✅ Purchase Price - auto formats to .00 on blur */}
         <div className="form-group">
           <label>Purchase Price (Rs.)</label>
           <input
@@ -149,6 +171,7 @@ const ProductForm = ({
             name="purchasePrice"
             value={formData.purchasePrice}
             onChange={handleChange}
+            onBlur={handlePriceBlur}
             placeholder="0.00"
             className={errors.purchasePrice ? 'error' : ''}
             disabled={loading}
@@ -156,7 +179,7 @@ const ProductForm = ({
           {errors.purchasePrice && <span className="error-text">{errors.purchasePrice}</span>}
         </div>
 
-        {/* ✅ Selling Price - typeable */}
+        {/* ✅ Selling Price - auto formats to .00 on blur */}
         <div className="form-group">
           <label>Selling Price (Rs.)</label>
           <input
@@ -165,6 +188,7 @@ const ProductForm = ({
             name="sellingPrice"
             value={formData.sellingPrice}
             onChange={handleChange}
+            onBlur={handlePriceBlur}
             placeholder="0.00"
             className={errors.sellingPrice ? 'error' : ''}
             disabled={loading}
