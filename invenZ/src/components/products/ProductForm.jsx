@@ -10,7 +10,7 @@ const ProductForm = ({
   suppliers = [],
   loading = false
 }) => {
-  // Helper to format numbers to 2 decimal places
+  // Format to 2 decimal places
   const formatPrice = (val) => {
     if (val === '' || val === null || val === undefined) return '';
     const num = parseFloat(val);
@@ -23,9 +23,8 @@ const ProductForm = ({
     category: initialData?.category || '',
     supplier: initialData?.supplier || '',
     description: initialData?.description || '',
-    // Format initial prices if editing existing product
-    purchasePrice: initialData?.purchasePrice !== undefined ? formatPrice(initialData.purchasePrice) : '',
-    sellingPrice: initialData?.sellingPrice !== undefined ? formatPrice(initialData.sellingPrice) : '',
+    purchasePrice: initialData?.purchasePrice !== undefined ? formatPrice(initialData.purchasePrice) : '0.00',
+    sellingPrice: initialData?.sellingPrice !== undefined ? formatPrice(initialData.sellingPrice) : '0.00',
     currentStock: initialData?.currentStock || 0,
     minStock: initialData?.minStock || 5,
     maxStock: initialData?.maxStock || 100,
@@ -34,16 +33,36 @@ const ProductForm = ({
 
   const [errors, setErrors] = useState({});
 
+  // Handle normal fields
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Format to .00 when user leaves the price input (blur)
+  // ✅ Auto-format price on every keystroke
+  const handlePriceChange = (e) => {
+    const { name, value } = e.target;
+
+    // Allow empty while typing
+    if (value === '') {
+      setFormData(prev => ({ ...prev, [name]: '' }));
+      return;
+    }
+
+    // Allow only numbers and one decimal point
+    const regex = /^\d*\.?\d{0,2}$/;
+    if (!regex.test(value)) return;
+
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  // When user leaves the field, pad to 2 decimals (e.g. "180" -> "180.00", "180.5" -> "180.50")
   const handlePriceBlur = (e) => {
     const { name, value } = e.target;
-    if (value === '') return;
-    
+    if (value === '' || value === '.') {
+      setFormData(prev => ({ ...prev, [name]: '0.00' }));
+      return;
+    }
     const num = parseFloat(value);
     if (!isNaN(num)) {
       setFormData(prev => ({
@@ -162,7 +181,7 @@ const ProductForm = ({
       </div>
 
       <div className="form-grid">
-        {/* ✅ Purchase Price - auto formats to .00 on blur */}
+        {/* ✅ Purchase Price */}
         <div className="form-group">
           <label>Purchase Price (Rs.)</label>
           <input
@@ -170,7 +189,7 @@ const ProductForm = ({
             inputMode="decimal"
             name="purchasePrice"
             value={formData.purchasePrice}
-            onChange={handleChange}
+            onChange={handlePriceChange}
             onBlur={handlePriceBlur}
             placeholder="0.00"
             className={errors.purchasePrice ? 'error' : ''}
@@ -179,7 +198,7 @@ const ProductForm = ({
           {errors.purchasePrice && <span className="error-text">{errors.purchasePrice}</span>}
         </div>
 
-        {/* ✅ Selling Price - auto formats to .00 on blur */}
+        {/* ✅ Selling Price */}
         <div className="form-group">
           <label>Selling Price (Rs.)</label>
           <input
@@ -187,7 +206,7 @@ const ProductForm = ({
             inputMode="decimal"
             name="sellingPrice"
             value={formData.sellingPrice}
-            onChange={handleChange}
+            onChange={handlePriceChange}
             onBlur={handlePriceBlur}
             placeholder="0.00"
             className={errors.sellingPrice ? 'error' : ''}
