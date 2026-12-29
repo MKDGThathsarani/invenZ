@@ -16,11 +16,9 @@ const PurchaseOrderForm = ({
   const [products, setProducts] = useState(productsProp);
 
   useEffect(() => {
-    // If suppliers prop has data, use it
     if (suppliersProp && suppliersProp.length > 0) {
       setSuppliers(suppliersProp);
     } else {
-      // Fallback: load directly
       supplierService.getSuppliers().then(data => {
         console.log('Fallback suppliers loaded:', data?.length || 0);
         setSuppliers(data || []);
@@ -47,7 +45,8 @@ const PurchaseOrderForm = ({
     supplierId: initialData?.supplierId || '',
     orderDate: initialData?.orderDate || new Date().toISOString().split('T')[0],
     expectedDelivery: initialData?.expectedDelivery || '',
-    items: initialData?.items || [{ productId: '', quantity: 1, unitPrice: 0 }],
+    // ✅ Initialize unitPrice as '' instead of 0 so placeholder "0.00" shows instead of a leading 0
+    items: initialData?.items || [{ productId: '', quantity: 1, unitPrice: '', total: 0 }],
     notes: initialData?.notes || '',
     status: initialData?.status || 'pending'
   });
@@ -62,18 +61,51 @@ const PurchaseOrderForm = ({
   const handleItemChange = (index, field, value) => {
     const updatedItems = [...formData.items];
     updatedItems[index][field] = value;
-    
+
     if (field === 'quantity' || field === 'unitPrice') {
-      updatedItems[index].total = (updatedItems[index].quantity || 0) * (updatedItems[index].unitPrice || 0);
+      const qty = parseFloat(updatedItems[index].quantity) || 0;
+      const price = parseFloat(updatedItems[index].unitPrice) || 0;
+      updatedItems[index].total = qty * price;
     }
-    
+
     setFormData(prev => ({ ...prev, items: updatedItems }));
+  };
+
+  // ✅ Unit Price input: allow only numbers + 2 decimals, select leading 0 on focus
+  const handleUnitPriceChange = (index, value) => {
+    if (value === '') {
+      handleItemChange(index, 'unitPrice', '');
+      return;
+    }
+    const regex = /^\d*\.?\d{0,2}$/;
+    if (!regex.test(value)) return;
+
+    // Remove leading zeros (e.g. "0200" -> "200") but keep "0." and "0.xx"
+    let cleaned = value;
+    if (/^0\d+/.test(cleaned)) {
+      cleaned = cleaned.replace(/^0+/, '');
+    }
+
+    handleItemChange(index, 'unitPrice', cleaned);
+  };
+
+  // ✅ On blur: format to 2 decimal places (e.g. "200" -> "200.00")
+  const handleUnitPriceBlur = (index) => {
+    const raw = formData.items[index].unitPrice;
+    if (raw === '' || raw === '.' || parseFloat(raw) === 0) {
+      handleItemChange(index, 'unitPrice', '0.00');
+      return;
+    }
+    const num = parseFloat(raw);
+    if (!isNaN(num)) {
+      handleItemChange(index, 'unitPrice', num.toFixed(2));
+    }
   };
 
   const addItem = () => {
     setFormData(prev => ({
       ...prev,
-      items: [...prev.items, { productId: '', quantity: 1, unitPrice: 0, total: 0 }]
+      items: [...prev.items, { productId: '', quantity: 1, unitPrice: '', total: 0 }]
     }));
   };
 
@@ -102,8 +134,14 @@ const PurchaseOrderForm = ({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validate()) {
+      // Ensure unitPrice is numeric before sending to backend
+      const cleanedItems = formData.items.map(item => ({
+        ...item,
+        unitPrice: parseFloat(item.unitPrice) || 0
+      }));
       onSubmit({
         ...formData,
+        items: cleanedItems,
         totalAmount: calculateTotal()
       });
     }
@@ -217,14 +255,21 @@ const PurchaseOrderForm = ({
                 )}
               </div>
 
+              {/* ✅ Unit Price - no leading zero, auto .00 on blur */}
               <div className="form-group">
                 <label>Unit Price (Rs.)</label>
                 <input
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={item.unitPrice}
-                  onChange={(e) => handleItemChange(index, 'unitPrice', parseFloat(e.target.value) || 0)}
+                  placeholder="0.00"
+                  onChange={(e) => handleUnitPriceChange(index, e.target.value)}
+                  onFocus={(e) => {
+                    if (e.target.value === '0' || e.target.value === '0.00') {
+                      e.target.select();
+                    }
+                  }}
+                  onBlur={() => handleUnitPriceBlur(index)}
                 />
               </div>
 
