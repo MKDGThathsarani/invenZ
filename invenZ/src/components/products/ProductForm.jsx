@@ -10,14 +10,22 @@ const ProductForm = ({
   suppliers = [],
   loading = false
 }) => {
+  // ✅ Format price to 2 decimals
+  const formatPrice = (val) => {
+    if (val === '' || val === null || val === undefined) return '';
+    const num = parseFloat(val);
+    return isNaN(num) ? '' : num.toFixed(2);
+  };
+
   const [formData, setFormData] = useState({
     name: initialData?.name || '',
     sku: initialData?.sku || '',
     category: initialData?.category || '',
     supplier: initialData?.supplier || '',
     description: initialData?.description || '',
-    purchasePrice: initialData?.purchasePrice ?? '',
-    sellingPrice: initialData?.sellingPrice ?? '',
+    // ✅ Format initialData prices to .00 when editing
+    purchasePrice: formatPrice(initialData?.purchasePrice),
+    sellingPrice: formatPrice(initialData?.sellingPrice),
     currentStock: initialData?.currentStock ?? 0,
     minStock: initialData?.minStock ?? 5,
     maxStock: initialData?.maxStock ?? 100,
@@ -31,41 +39,34 @@ const ProductForm = ({
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // ✅ Price input: type කරන ගමන්ම .00 format වෙනවා (digits only)
+  // ✅ Price input: digits + up to 2 decimals, no leading zeros
   const handlePriceChange = (e) => {
     const { name, value } = e.target;
 
-    // Allow empty while typing
     if (value === '') {
       setFormData(prev => ({ ...prev, [name]: '' }));
       return;
     }
 
-    // Remove any non-digit except one decimal point
     let cleaned = value.replace(/[^0-9.]/g, '');
-    
-    // Only one decimal point
+
     const parts = cleaned.split('.');
     if (parts.length > 2) {
       cleaned = parts[0] + '.' + parts.slice(1).join('');
     }
-    
-    // Limit to 2 decimal places
     if (parts.length === 2 && parts[1].length > 2) {
       cleaned = parts[0] + '.' + parts[1].slice(0, 2);
     }
 
-    // Remove leading zeros (e.g. "065" -> "65")
+    // Remove leading zeros but keep "0." and "0.xx"
     if (/^0\d+/.test(cleaned)) {
       cleaned = cleaned.replace(/^0+/, '');
     }
 
-    // ✅ Auto-append .00 if integer typed (no decimal point) and length >= 1
-    // BUT only on blur to avoid cursor jumping while typing
     setFormData(prev => ({ ...prev, [name]: cleaned }));
   };
 
-  // ✅ On blur: force .00
+  // ✅ On blur: force 2 decimals (65 -> 65.00, 100 -> 100.00)
   const handlePriceBlur = (e) => {
     const { name, value } = e.target;
     if (value === '' || value === '.') {
@@ -154,6 +155,7 @@ const ProductForm = ({
       </div>
 
       <div className="form-grid">
+        {/* ✅ Purchase Price */}
         <div className="form-group">
           <label>Purchase Price (Rs.)</label>
           <input
@@ -162,6 +164,11 @@ const ProductForm = ({
             name="purchasePrice"
             value={formData.purchasePrice}
             onChange={handlePriceChange}
+            onFocus={(e) => {
+              if (e.target.value === '0' || e.target.value === '0.00') {
+                e.target.select();
+              }
+            }}
             onBlur={handlePriceBlur}
             placeholder="0.00"
             className={errors.purchasePrice ? 'error' : ''}
@@ -170,6 +177,7 @@ const ProductForm = ({
           {errors.purchasePrice && <span className="error-text">{errors.purchasePrice}</span>}
         </div>
 
+        {/* ✅ Selling Price */}
         <div className="form-group">
           <label>Selling Price (Rs.)</label>
           <input
@@ -178,6 +186,11 @@ const ProductForm = ({
             name="sellingPrice"
             value={formData.sellingPrice}
             onChange={handlePriceChange}
+            onFocus={(e) => {
+              if (e.target.value === '0' || e.target.value === '0.00') {
+                e.target.select();
+              }
+            }}
             onBlur={handlePriceBlur}
             placeholder="0.00"
             className={errors.sellingPrice ? 'error' : ''}
