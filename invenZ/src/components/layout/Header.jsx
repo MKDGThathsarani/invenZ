@@ -15,7 +15,7 @@ const Header = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
-  // Notifications Data (unchanged)
+  // Notifications Data
   const [notifications, setNotifications] = useState([
     { id: 1, icon: '📦', title: 'New Product Added', message: 'New product added: Premium Rice', time: '5 min ago', read: false, type: 'info', path: '/products' },
     { id: 2, icon: '⚠️', title: 'Low Stock Alert', message: 'Low stock alert: Sugar (8 left)', time: '1 hour ago', read: false, type: 'warning', path: '/stock' },
@@ -29,7 +29,7 @@ const Header = () => {
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
-  // ✅ Close dropdowns when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) setShowNotifications(false);
@@ -40,10 +40,10 @@ const Header = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // ✅ Live search: 2+ characters type කරද්දී fetch කරනවා
+  // ✅ Live search: 1+ characters
   useEffect(() => {
     const query = searchQuery.trim();
-    if (query.length < 2) {
+    if (query.length < 1) {
       setSearchResults({ products: [], suppliers: [], categories: [] });
       setShowSearchDropdown(false);
       return;
@@ -52,51 +52,55 @@ const Header = () => {
     const timer = setTimeout(async () => {
       try {
         setSearching(true);
-        const [prodRes, supRes, catRes] = await Promise.allSettled([
-          productService.getProducts({ search: query }),
-          supplierService.getSuppliers ? supplierService.getSuppliers() : Promise.resolve([]),
-          categoryService.getCategories ? categoryService.getCategories() : Promise.resolve([]),
-        ]);
+        const lower = query.toLowerCase();
 
-        // Products (service might return { products: [...] } or [...])
+        // Fetch products (supports search filter)
         let products = [];
-        if (prodRes.status === 'fulfilled' && prodRes.value) {
-          products = Array.isArray(prodRes.value) ? prodRes.value : (prodRes.value.products || []);
-        }
-        // Filter products again on frontend (SKU or name)
-        products = products.filter(p =>
-          (p.name || '').toLowerCase().includes(query.toLowerCase()) ||
-          (p.sku || '').toLowerCase().includes(query.toLowerCase())
-        ).slice(0, 5);
+        try {
+          products = await productService.getProducts({ search: query });
+        } catch (e) { console.error('products fetch:', e); }
 
-        // Suppliers
+        // Fetch suppliers (all, then filter)
         let suppliers = [];
-        if (supRes.status === 'fulfilled' && supRes.value) {
-          suppliers = Array.isArray(supRes.value) ? supRes.value : (supRes.value.suppliers || []);
-        }
-        suppliers = suppliers.filter(s =>
-          (s.name || '').toLowerCase().includes(query.toLowerCase()) ||
-          (s.email || '').toLowerCase().includes(query.toLowerCase())
-        ).slice(0, 5);
+        try {
+          suppliers = await supplierService.getSuppliers();
+        } catch (e) { console.error('suppliers fetch:', e); }
 
-        // Categories
+        // Fetch categories (all, then filter)
         let categories = [];
-        if (catRes.status === 'fulfilled' && catRes.value) {
-          categories = Array.isArray(catRes.value) ? catRes.value : (catRes.value.categories || []);
-        }
-        categories = categories.filter(c =>
-          (c.name || '').toLowerCase().includes(query.toLowerCase()) ||
-          (c.description || '').toLowerCase().includes(query.toLowerCase())
+        try {
+          categories = await categoryService.getCategories();
+        } catch (e) { console.error('categories fetch:', e); }
+
+        // Frontend filtering (in case backend ignores search)
+        const filteredProducts = (products || []).filter(p =>
+          (p.name || '').toLowerCase().includes(lower) ||
+          (p.sku || '').toLowerCase().includes(lower)
         ).slice(0, 5);
 
-        setSearchResults({ products, suppliers, categories });
+        const filteredSuppliers = (suppliers || []).filter(s =>
+          (s.name || '').toLowerCase().includes(lower) ||
+          (s.email || '').toLowerCase().includes(lower) ||
+          (s.phone || '').toLowerCase().includes(lower)
+        ).slice(0, 5);
+
+        const filteredCategories = (categories || []).filter(c =>
+          (c.name || '').toLowerCase().includes(lower) ||
+          (c.description || '').toLowerCase().includes(lower)
+        ).slice(0, 5);
+
+        setSearchResults({
+          products: filteredProducts,
+          suppliers: filteredSuppliers,
+          categories: filteredCategories
+        });
         setShowSearchDropdown(true);
       } catch (err) {
         console.error('Live search error:', err);
       } finally {
         setSearching(false);
       }
-    }, 250); // debounce 250ms
+    }, 250);
 
     return () => clearTimeout(timer);
   }, [searchQuery]);
@@ -105,8 +109,6 @@ const Header = () => {
     e.preventDefault();
     const query = searchQuery.trim();
     if (!query) return;
-
-    // ✅ If there are results, go to first product (or products page with search)
     navigate(`/products?search=${encodeURIComponent(query)}`);
     setShowSearchDropdown(false);
     setSearchQuery('');
@@ -118,9 +120,9 @@ const Header = () => {
     if (type === 'product') {
       navigate(`/products/${item.id}`);
     } else if (type === 'supplier') {
-      navigate(`/suppliers`); // or `/suppliers/${item.id}` if route exists
+      navigate('/suppliers');
     } else if (type === 'category') {
-      navigate(`/categories`);
+      navigate('/categories');
     }
   };
 
@@ -149,7 +151,7 @@ const Header = () => {
           <span className="brand-tagline-modern">Smart Inventory</span>
         </div>
 
-        {/* ✅ Search with Live Dropdown */}
+        {/* Search with Live Dropdown */}
         <div className="header-search-modern" ref={searchRef}>
           <form onSubmit={handleSearch} className="search-form-modern">
             <span className="search-icon-modern">🔍</span>
@@ -159,12 +161,11 @@ const Header = () => {
               className="search-input-modern"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => { if (searchQuery.trim().length >= 2) setShowSearchDropdown(true); }}
+              onFocus={() => { if (searchQuery.trim().length >= 1) setShowSearchDropdown(true); }}
             />
             <button type="submit" className="search-btn-modern">Search</button>
           </form>
 
-          {/* ✅ Live Search Dropdown */}
           {showSearchDropdown && (
             <div className="search-dropdown-modern">
               {searching ? (
@@ -179,7 +180,7 @@ const Header = () => {
                       {searchResults.products.map((p) => (
                         <div key={`p-${p.id}`} className="search-dropdown-item" onClick={() => handleResultClick('product', p)}>
                           <span className="item-name">{p.name}</span>
-                          <span className="item-meta">SKU: {p.sku} • Rs. {p.sellingPrice || p.price || 0}</span>
+                          <span className="item-meta">SKU: {p.sku} • Rs. {p.sellingPrice || 0}</span>
                         </div>
                       ))}
                     </div>
@@ -219,7 +220,6 @@ const Header = () => {
         </div>
 
         <div className="header-actions-modern">
-          {/* Notifications */}
           <div className="notification-wrapper" ref={notificationRef}>
             <button className="notification-btn-modern" onClick={handleNotificationClick} aria-label="Notifications">
               <span className="notification-icon">🔔</span>
