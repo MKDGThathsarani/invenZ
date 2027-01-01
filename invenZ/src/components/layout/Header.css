@@ -675,3 +675,108 @@
   }
 }
 
+/* ================= SEARCH DROPDOWN ================= */
+.header-search-modern {
+  position: relative;
+}
+
+.search-form-modern {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.search-form-modern:focus-within {
+  border-color: #FF9800;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.search-dropdown-modern {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 9999;
+  padding: 8px 0;
+  animation: dropdownFade 0.2s ease;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.search-dropdown-state {
+  padding: 20px;
+  text-align: center;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.search-dropdown-section {
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+
+.search-dropdown-section:last-of-type {
+  border-bottom: none;
+}
+
+.search-dropdown-title {
+  padding: 8px 16px 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1B5E20;
+}
+
+.search-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.search-dropdown-item:hover {
+  background: #f1f8f1;
+}
+
+.search-dropdown-item .item-name {
+  font-weight: 600;
+  color: #1a1a1a;
+  font-size: 0.9rem;
+}
+
+.search-dropdown-item .item-meta {
+  font-size: 0.75rem;
+  color: #777;
+}
+
+.search-dropdown-footer {
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #FF9800;
+  cursor: pointer;
+  border-top: 1px solid #f0f0f0;
+  transition: background 0.2s ease;
+}
+
+.search-dropdown-footer:hover {
+  background: #fff8f0;
+}
