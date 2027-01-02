@@ -13,6 +13,8 @@ import {
 } from './context';
 import './App.css';
 import NotificationContainer from './components/ui/NotificationContainer';
+import InstallPrompt from './components/InstallPrompt';
+import OfflineBanner from './components/OfflineBanner';
 
 // Import all pages
 import Dashboard from './pages/Dashboard';
@@ -50,6 +52,7 @@ function App() {
               <StockProvider>
                 <OrderProvider>
                   <BrowserRouter>
+                    <OfflineBanner />
                     <NotificationContainer />
                     <Routes>
                       {/* Dashboard */}
@@ -101,6 +104,7 @@ function App() {
                       {/* 404 */}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
+                    <InstallPrompt />
                   </BrowserRouter>
                 </OrderProvider>
               </StockProvider>
